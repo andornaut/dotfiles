@@ -5,25 +5,4 @@ source ./helpers
 
 header Applications
 
-run_bg() {
-	local niceness=$1
-	shift
-	local command=$1
-
-    if ! type "${command}" >/dev/null 2>&1; then
-        warn "${command} doesn't exist. Skipping."
-	elif pgrep -x "$(basename "${command}")" >/dev/null 2>&1 ; then
-        warn "${command} is already running. Skipping."
-    else
-        nice -n "${niceness}" "$@" >/dev/null 2>&1 &
-		ok "Started: ${command}"
-    fi
-}
-
-nice_bg() {
-	run_bg 19 "$@"
-}
-
 eww open bar
-
-nice_bg dex --autostart --environment bspwm
