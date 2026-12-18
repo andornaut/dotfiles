@@ -4,17 +4,16 @@
 # AI assistant settings and state. Never sync these: they carry permission
 # rules, MCP server configs, per-project transcripts and memory. What is
 # authored rather than accumulated is synced, and is named here: the
-# hand-written skills under $HOME/.claude/skills/, the symlinks under
-# $HOME/.cursor/skills/ that name them, so that both tools read one SKILL.md and
-# a skill cannot drift between them, and $HOME/.claude/statusline.sh.
+# hand-written skills under $HOME/.agents/skills/, the symlinks under
+# $HOME/.claude/skills/ that name them, so that every tool reads one SKILL.md
+# and a skill cannot drift between them, and $HOME/.claude/statusline.sh.
 #
 # Each directory is reopened before anything in it can be admitted, because
-# nothing under an excluded directory can be re-included and both are excluded
+# nothing under an excluded directory can be re-included and each is excluded
 # by the operator's global ignore as well as here. So the first line reopens the
 # directory for git to descend into, the second closes it again, and what
 # follows names what to keep. Everything unnamed stays ignored: settings.json,
-# CLAUDE.md, the transcripts under projects/, Cursor's mcp.json and
-# cli-config.json, and the skills Cursor vendors into skills-cursor/. A bundle
+# CLAUDE.md, the transcripts under projects/, and all of $HOME/.cursor/. A bundle
 # dropped into skills/ itself would now be staged rather than ignored, but it
 # arrives as untracked files that `git status` names before a commit can take
 # them.
@@ -22,13 +21,14 @@
 # `**/`: a pattern holding a slash anchors to this file's own directory, so a
 # bare `.claude/settings.json` would look for one beside .gitignore and match
 # nothing under root/.
+!**/.agents/
+**/.agents/*
+!**/.agents/skills/
 !**/.claude/
 **/.claude/*
 !**/.claude/skills/
 !**/.claude/statusline.sh
-!**/.cursor/
-**/.cursor/*
-!**/.cursor/skills/
+**/.cursor/
 **/.claude.json
 **/.config/claude-code/
 **/.gemini/

@@ -89,22 +89,20 @@ committing and pushing. At any other time, commit or push only when asked.
 ## Keeping the global skills in sync
 
 A global skill is written once and read by every tool. The file lives at
-`~/.claude/skills/<name>/SKILL.md`; `~/.cursor/skills/<name>` and
-`~/.codex/skills/<name>` are relative symlinks to it. `gog add` refuses a symlink, so
-create it inside the repository and apply:
+`~/.agents/skills/<name>/SKILL.md`, which Codex and other harnesses read, and
+`~/.claude/skills/<name>` is a relative symlink to that directory for Claude Code.
+`gog add` refuses a symlink, so create it inside the repository and apply:
 
 ```bash
-gog add "$HOME/.claude/skills/<name>/SKILL.md"
-for tool in .cursor .codex; do
-  ln -s ../../.claude/skills/<name> ~/.local/share/gog/<repository>/root/\$HOME/$tool/skills/<name>
-done
+gog add "$HOME/.agents/skills/<name>/SKILL.md"
+ln -s ../../.agents/skills/<name> ~/.local/share/gog/<repository>/root/\$HOME/.claude/skills/<name>
 gog apply
 ```
 
 A symlink rather than a copy, so a skill cannot say one thing to one tool and
-something else to the other. Adding a skill for one tool only leaves the others
-without it, which is silent: nothing reports a skill that is merely absent.
-So add all three, and when checking, compare the listings rather than any one.
+something else to another. A skill missing from either location is silent:
+nothing reports a skill that is merely absent. So add both, and when checking,
+compare the two listings rather than either one.
 
 ## Never commit
 
@@ -114,7 +112,7 @@ credential belongs in it.
 - **Never write a host name** into this file or any other durable file. Read hosts from
   the inventory each time.
 - Files matching `*private`, `*.private` or `*.private.*` are gitignored.
-- Of `~/.claude`, only `statusline.sh` and `skills/` sync, plus the symlinks under
-  `~/.cursor/skills/` and `~/.codex/skills/`. `CLAUDE.md`, `settings.json`, `settings.local.json` and
-  `projects/` are gitignored, because they carry permission rules, MCP configs,
-  transcripts and memory.
+- Of `~/.agents`, only `skills/` syncs. Of `~/.claude`, only `statusline.sh` and the
+  symlinks under `skills/` sync. `CLAUDE.md`, `settings.json`, `settings.local.json`,
+  `projects/` and all of `~/.cursor` are gitignored, because they carry permission
+  rules, MCP configs, transcripts and memory.
