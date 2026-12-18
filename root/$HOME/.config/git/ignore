@@ -183,3 +183,9 @@ QWEN.md
 .windsurfrules
 .junie/
 .github/copilot-instructions.md
+
+# Coordination, Delivery and Workspace Kit state, and worker worktrees.
+.coordination-kit/
+.delivery-kit/
+.workspace-kit/
+.worktrees/
