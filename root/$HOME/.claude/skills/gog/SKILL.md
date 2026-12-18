@@ -28,8 +28,8 @@ use the default repository unless given `-r <repository>`.
 ## Workflow
 
 **CRITICAL:** when the user prompts with exactly "gog" (no other context), that is the
-instruction to sync, and you MUST follow every step below. Never commit or push at any
-other time.
+instruction to sync, and you MUST follow every step below. It authorizes only syncing,
+committing and pushing. At any other time, commit or push only when asked.
 
 1. Check status with `gog git status`.
 2. If there are changes: `gog git add -A`, commit with a message describing them, then
@@ -77,6 +77,14 @@ other time.
 
 - Repositories live at `~/.local/share/gog/<repository>/`.
 - Inside one, the home directory is the literal string `$HOME`, unexpanded.
+
+## Editing managed files
+
+- Adding or removing managed files and modifying `gog` itself
+  (`~/src/github.com/andornaut/gog/`) require explicit instructions.
+- Edit a managed dotfile in place, with the Edit tool or a shell redirect, then verify
+  the symlink with `ls -l`. Never use `sed -i`: it replaces the `~/` symlink with a
+  local file, and `gog apply` then fails with `already exists`.
 
 ## Keeping the global skills in sync
 
