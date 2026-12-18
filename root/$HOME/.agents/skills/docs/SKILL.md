@@ -1,32 +1,66 @@
 ---
 name: docs
-description: Audit and rewrite a project's documentation so it is concise, accurate and well organized. Invoke whenever the user prompts with exactly "docs", or asks to update, review, tidy, or fix the docs, README, AGENTS.md, or docs/ directory.
+description: Audit and update documentation in a software repository so it is concise, accurate and well organized. Invoke whenever the user prompts with exactly "docs", or asks to update, review, tidy, or fix the docs, README, AGENTS.md, or docs/ directory.
 context: fork
 agent: general-purpose
 ---
 
-# docs - Documentation audit
+# Repository documentation audit
 
-Typing "docs" is the instruction to do this work. Do not ask whether to proceed.
+A direct invocation audits and improves repository documentation. A review-only request produces findings. Use this skill for written material maintained with the source checkout.
 
-Always run in a subagent, never in the calling conversation. `context: fork` does that where
-the harness honours it; where it does not, delegate the whole docs audit to one subagent and
-relay its report. The audit reads and rewrites many files, and that work belongs out of the
-caller's context.
+## Scope
 
-## Hard constraints
+Follow applicable project instructions. Honor explicit files, directories,
+whole-project or Git-only scope first. Otherwise, read Git status at the
+checkout root before filtering by this skill's subject.
 
-- **Never use emdashes.** Use a colon, comma, parentheses, or two sentences.
+- A successful clean status selects the target project. Explicit Git-only scope
+  selects zero files on a clean checkout. A dirty status selects
+  staged, unstaged and nonignored untracked files. Use current working contents,
+  including partially staged files. Use rename destinations. Use deleted paths
+  as context for affected companions and report unresolved conflicts.
+- Use `git --no-optional-locks status --porcelain=v1 -z --untracked-files=all
+  --ignore-submodules=none`. Split on NUL and strip the three-byte prefix (`XY` and a space)
+  from each status record. Preserve whitespace in the path. If either status is
+  `R` or `C`, consume the following old-path field. Deduplicate before assignment.
+- Keep the user's project boundary. Skip ignored, generated, vendored and binary
+  material unless explicitly in scope. Never read secrets or follow links
+  outside the project. If Git status fails or filtering leaves nothing, report
+  the gap without widening scope.
+
+For the default dirty scope, read relevant surrounding files and include any
+directly required companion edit within the skill’s purpose. Tie each one to
+the selected change. Keep unrelated cleanup outside scope. Honor explicit file
+limits and read-only requests.
+
+## Delegation
+
+Use a sub-agent for substantive work. When the harness forks the skill, count
+that lead as the delegated worker for a small pass. The lead assigns independent
+slices to additional workers when useful. Use one scope inventory and give each
+worker its mode, applicable instructions, exact ownership and verification
+requirements. Workers execute their slices without repeating orchestration.
+Sequence changes with shared dependencies. If delegation is unavailable or
+prohibited, review directly and report that limitation.
+
+Split by topic or audience. Keep a claim and its canonical source with one worker. The lead coordinates moves and cross-links.
+
+## Method
+
+### Hard constraints
+
+- Use commas, parentheses or separate sentences in place of em dashes.
 - **No emojis** in authored prose, code comments, READMEs, or commit messages.
-- **Never commit `AGENTS.md`, `CLAUDE.md`, or `GEMINI.md`.** They are local only.
-- **Nothing committed may reference them.** No "see AGENTS.md", no links, no
-  mentions in code, docs, templates, or commit messages.
+- Keep local instruction files outside commits. Keep committed materials free of
+  references to local instructions, except functional filename uses permitted by
+  the project.
 - **Never delete a link because its name did not resolve.** See step 2.
-- **Do not change code to match the docs** unless the user asks. When a doc and
-  the code disagree, the code is the fact: fix the doc and report the
-  discrepancy.
+- **Do not change code to match the docs** unless the user asks. When a doc and the implementation disagree, verify the
+  current contract before correcting the documentation. Report discrepancies
+  that may be implementation defects.
 
-## Change only what is wrong
+### Change only what is wrong
 
 Do not churn prose. Rewriting a file wholesale to impose your own voice is not
 an improvement, and it is expensive: a large diff buries the handful of real
@@ -41,30 +75,13 @@ corrections, makes review impossible, and rewrites history that was fine.
 
 Prefer targeted edits to regenerating the file. Rewrite a whole section only
 when its structure is the problem, for example a wall of prose that has to
-become a table. Judge the result by the diff, not by the finished file; step 7
-is where that judgement is made.
+become a table. Review the integrated diff before reporting.
 
-## 1. Inventory
+### 1. Inventory
 
-List every documentation file, then decide which are in scope.
+Inventory the selected documentation sources, including nonignored untracked docs. Typical sources are README files, guides and references. Consult local instruction files for project conventions. Edit them only on an explicit request and follow the repository’s instruction-file rules. Treat code comments as a separate scope unless the user includes them. Keep incident and release logs in their designated workflow.
 
-```bash
-find . -name "*.md" -not -path "./node_modules/*" -not -path "./.git/*" \
-  -not -path "./vendor/*" -not -path "./.venv/*" | sort
-git ls-files '*.md' | xargs -r wc -l
-```
-
-| In scope | Out of scope |
-| --- | --- |
-| `README.md` at any depth | Anything not tracked by git |
-| `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` | Generated files (`.pytest_cache/`, `site/`, `target/`) |
-| `docs/**`, `CONTRIBUTING.md`, `SECURITY.md` | Vendored or third-party docs |
-| Doc comments that duplicate the above | `CHANGELOG.md` (a log, not a doc) |
-
-`CLAUDE.md` and `GEMINI.md` are often symlinks to `AGENTS.md`. Check with `ls -l`
-and edit the target once rather than the links.
-
-## 2. Verify every claim
+### 2. Verify every claim
 
 This is the bulk of the work. A tidy document that lies is worse than a messy one.
 Treat each factual statement as a claim to be traced to evidence.
@@ -74,10 +91,10 @@ Treat each factual statement as a claim to be traced to evidence.
 | Flags, options, defaults | Run `<cmd> --help`; read the argument parser |
 | Commands in a code block | Run them, or read the script that defines them |
 | File and directory paths | `ls` / `test -e` |
-| Function, class, constant names | `grep` the source |
+| Function, class, constant names | Search the source with `rg` |
 | Ordering ("step 3 does X") | Read the orchestrating function top to bottom |
 | Version numbers, minimum versions | Read the manifest or `__version__`; do not trust prose |
-| Environment variables | `grep` for the lookup |
+| Environment variables | Search for the lookup with `rg` |
 | Behaviour claims | Run the application, ideally in a dry-run or read-only mode |
 | External links | `curl -sS -o /dev/null -w '%{http_code}'` |
 
@@ -91,7 +108,14 @@ HTTPS may be blocked, so a second opinion is unavailable. Report such a link as
 unverified from this host and leave it in place. Only a status code from a host
 that did resolve is evidence.
 
-## 3. Cut
+### 3. Cut
+
+Keep active docs focused on the current product. Remove stale commands,
+version-specific transition tables, obsolete upgrade steps and historical
+explanations. Keep compatibility and recovery instructions when readers
+still need them for supported data or deployments. Keep incident history in
+the designated logs. Check links before removing a section and point active
+references at the current procedure.
 
 | Cut | Keep |
 | --- | --- |
@@ -107,7 +131,7 @@ that did resolve is evidence.
 Prefer the precise technical term to a figurative stand-in. Write "the current
 working directory", not "where you are standing".
 
-## 4. Reorganize
+### 4. Reorganize
 
 - Group related statements under a heading. A document with no headings past
   the title is a document nobody can scan.
@@ -117,7 +141,7 @@ working directory", not "where you are standing".
 - Lead each section with the fact, then the qualification. Not the reverse.
 - One concept per section. If a section needs "also" three times, split it.
 
-## 5. Divide by audience
+### 5. Divide by audience
 
 | File | Audience | Contains |
 | --- | --- | --- |
@@ -125,27 +149,17 @@ working directory", not "where you are standing".
 | `AGENTS.md` | Coding agents | Architecture, conventions, invariants, non-obvious constraints |
 | `docs/**` | Deep dives | Detail that would bloat the README |
 
-Do not duplicate across them. When a fact belongs in both, put it in the
-committed doc and trim the other. Fix duplication by deletion, never by adding
-a cross-reference to an agent instruction file.
+Keep shared facts in the canonical committed doc. Remove in-scope duplication. Keep links between committed pages.
 
-## 6. Run the gates
+## Verify and report
 
-Run them after editing, not before. Use the project's own tooling where it has
-some: a repo with a Prettier or markdownlint config expects its files to match.
+Compare the integrated result with the starting working state, including
+selected untracked files and the Git index. Include any committed worker changes
+in the combined review. Preserve unrelated work and the initial staging state.
+Use relevant project checks with the required isolation. Report scope, changes
+or findings, verification and gaps. Explain any related work outside scope.
 
-```bash
-npx --yes prettier --check .                            # if the project uses Prettier
-npx --yes markdownlint-cli2 '**/*.md' '!node_modules'   # if it lints markdown
-git diff --stat
-```
-
-## 7. Review what you changed
-
-**Do this before reporting, and before committing.** You have just spent the
-task deciding what was wrong; now read the diff as if someone else wrote it and
-you are the reviewer who has to approve it. This step catches what step 2 cannot:
-errors you introduced, and edits you talked yourself into.
+Verify navigation, moved anchors and terminology across the integrated docs. Use the project’s pinned lint and link checks. Report corrected claims and unresolved discrepancies.
 
 Go hunk by hunk. For each one:
 
@@ -157,24 +171,3 @@ Go hunk by hunk. For each one:
 | If a deletion: was the cut text genuinely redundant, or only long? | Long is not redundant. Put it back. |
 | Does the new text read correctly to someone who does not know the project? | Ambiguity you can only resolve because you just read the source. |
 | Did you add a claim the old text did not make? | New claims need the same evidence as corrections. Nothing invented to fill a table cell. |
-
-Then sweep the whole diff for the hard constraints:
-
-```bash
-git diff | grep -nP '^\+.*[\x{2014}\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}]'   # emdashes, emoji
-git diff | grep -niE '^\+.*(AGENTS|CLAUDE|GEMINI)\.md'                        # agent-file references
-```
-
-When in doubt about a hunk, revert it. An unmade edit costs nothing; a wrong one
-outlives the session. Say in the report what you reverted and why: a review that
-changed nothing is a review you did not do.
-
-## Report
-
-Say what changed and what was verified:
-
-- Claims corrected, with the old and new value.
-- Claims that could not be verified, and why.
-- Discrepancies between code and docs that were left for the user to decide.
-- What step 7 reverted, and why.
-- Line counts before and after, per file, and the hunk count.

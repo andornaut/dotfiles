@@ -5,8 +5,7 @@ description: Report the status of this session's subagents as one table (topic, 
 
 # subagent-status - Status table of this session's subagents
 
-Typing "subagent status" asks for a status report of the subagents this session started.
-Report only; start, stop or message nothing.
+Report only on this session's subagents and queued work. Do not start, stop or message agents.
 
 ## Gather
 

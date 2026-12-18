@@ -5,9 +5,7 @@ description: Apply the uncontroversial findings from a code review, audit, or li
 
 # prompt - Apply the clear fixes, ask about the rest
 
-Typing "prompt" is the instruction to act on whatever findings are on the table:
-a review you just produced, a reviewer's comments, an audit, or your own list of
-recommendations. Do not ask whether to proceed.
+On "prompt", triage the current review, audit, or recommendations without asking for confirmation.
 
 ## Sort every item into one of two piles
 
@@ -33,9 +31,9 @@ Uncertain which pile an item belongs in means it belongs in the ask pile.
 
 ## How to ask
 
-Use `AskUserQuestion`, one question per decision, with your recommendation as
-the first option. Never bury a question in prose and keep working, and never
-proceed on an assumption the user has not agreed to.
+Use the harness's structured question tool. Put your recommendation first and
+ask one question per decision. Wait for an explicit answer before proceeding
+with work that depends on it.
 
 Batch the questions: apply the whole first pile before asking, so the decisions
 arrive with the mechanical work already done.
