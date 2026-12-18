@@ -19,7 +19,7 @@ checkout root before filtering by this skill's subject.
   including partially staged files. Use rename destinations. Use deleted paths
   as context for affected companions and report unresolved conflicts.
 - Use `git --no-optional-locks status --porcelain=v1 -z --untracked-files=all
-  --ignore-submodules=none`. Split on NUL and strip the three-byte `XY ` prefix
+  --ignore-submodules=none`. Split on NUL and strip the three-byte prefix (`XY` and a space)
   from each status record. Preserve whitespace in the path. If either status is
   `R` or `C`, consume the following old-path field. Deduplicate before assignment.
 - Keep the user's project boundary. Skip ignored, generated, vendored and binary
