@@ -10,7 +10,7 @@ Verify, trim and reorganize the written material maintained with the source chec
 
 ## Run
 
-Read `~/.agents/skills/improve/run.md` first and follow it. If it is missing, say so and stop.
+Read `~/.agents/skills/improve-all/run.md` first and follow it. If it is missing, say so and stop.
 
 - **Split** by topic or audience. Keep a claim and its canonical source with one sub-agent. The
   main agent coordinates moves and cross-links.

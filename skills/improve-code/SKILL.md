@@ -10,7 +10,7 @@ Simplify the code inside modules while preserving behavior, apply the clear fixe
 
 ## Run
 
-Read `~/.agents/skills/improve/run.md` first and follow it. If it is missing, say so and stop.
+Read `~/.agents/skills/improve-all/run.md` first and follow it. If it is missing, say so and stop.
 
 - **Split** by module or directory. Keep a file, its private helpers and its tests with one
   sub-agent, and give every file of one import cycle to the same sub-agent.

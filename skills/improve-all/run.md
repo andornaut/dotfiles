@@ -1,6 +1,6 @@
 # Run procedure
 
-Shared by `improve`, `improve-structure`, `improve-code`, `improve-tests`, `improve-docs`,
+Shared by `improve-all`, `improve-structure`, `improve-code`, `improve-tests`, `improve-docs`,
 `improve-comments` and `prompt`. Each skill adds its own split, decisions, constraints,
 method, checks and report.
 
@@ -35,7 +35,7 @@ A scope the user names always wins over Git status. Plain words count as the arg
 | `PATH...` | Either | Those files and directories |
 
 - If the scope holds nothing the skill works on, say so, offer `project` and stop. For
-  `improve-tests`, the tests that cover changed code count. As a stage of `improve`, report
+  `improve-tests`, the tests that cover changed code count. As a stage of `improve-all`, report
   the stage as skipped instead and let the run continue.
 - Check Git status at the checkout root. If it fails, say so and stop.
 - A `project` or `PATH` run over a checkout with uncommitted changes says so in its opening

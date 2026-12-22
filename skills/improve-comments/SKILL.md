@@ -10,7 +10,7 @@ Correct, clarify and trim source comments, apply the clear fixes and ask the use
 
 ## Run
 
-Read `~/.agents/skills/improve/run.md` first and follow it. If it is missing, say so and stop.
+Read `~/.agents/skills/improve-all/run.md` first and follow it. If it is missing, say so and stop.
 
 - **Split** by source file, comment volume and shared context.
 - **Decisions:** return any comment whose claim you cannot verify, and any edit that might affect a tool.

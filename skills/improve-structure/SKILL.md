@@ -10,7 +10,7 @@ Improve project layout, interfaces and boundaries while preserving behavior, app
 
 ## Run
 
-Read `~/.agents/skills/improve/run.md` first and follow it. If it is missing, say so and stop.
+Read `~/.agents/skills/improve-all/run.md` first and follow it. If it is missing, say so and stop.
 
 - **Split** by ownership and contract. Give a shared contract and its immediate callers to one
   sub-agent, and check caller boundaries in the combined diff.

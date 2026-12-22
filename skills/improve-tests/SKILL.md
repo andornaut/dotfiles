@@ -10,7 +10,7 @@ Prune the suite and improve the tests that remain, apply the clear fixes and ask
 
 ## Run
 
-Read `~/.agents/skills/improve/run.md` first and follow it. If it is missing, say so and stop.
+Read `~/.agents/skills/improve-all/run.md` first and follow it. If it is missing, say so and stop.
 
 - **Split** by behavior or subsystem. Keep cross-layer coverage of one behavior together. Give
   sub-agents separate disposable copies and sequence shared fixture edits.

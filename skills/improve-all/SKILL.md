@@ -1,16 +1,16 @@
 ---
-name: improve
-description: Run the full improvement pass over a software project or its current changes. Reviews it from a user's and a developer's perspective (first run, command surface, failure paths, safety, operation), then runs improve-structure, improve-code, improve-tests, improve-comments and improve-docs over the same scope, applies the non-controversial fixes, and returns every other recommendation as a decision for the user. Invoke whenever the user prompts with exactly "improve" or "improvements", or asks to improve the project as a whole. For one area only, use that skill alone.
+name: improve-all
+description: Run the full improvement pass over a software project or its current changes. Reviews it from a user's and a developer's perspective (first run, command surface, failure paths, safety, operation), then runs improve-structure, improve-code, improve-tests, improve-comments and improve-docs over the same scope, applies the non-controversial fixes, and returns every other recommendation as a decision for the user. Invoke only when the user prompts with exactly "improve all" or explicitly asks for every improvement at once. Not for a bare "improve" or "improvements", or a general request to improve something: ask which area they mean and use that improve-* skill alone.
 argument-hint: "[changes | project | PATH...]"
 ---
 
-# Improve the project
+# Improve everything
 
 Review the project as its user and operator, then run every `improve-*` skill over the same scope as one run. Apply the clear fixes and ask the user about the rest. For one area only, use that skill alone.
 
 ## Run
 
-Read `~/.agents/skills/improve/run.md` first and follow it. If it is missing, say so and stop.
+Read `~/.agents/skills/improve-all/run.md` first and follow it. If it is missing, say so and stop.
 
 ### Stages
 

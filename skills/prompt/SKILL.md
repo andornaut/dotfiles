@@ -10,7 +10,7 @@ for confirmation, and ask the user about the rest.
 
 ## Run
 
-Read `~/.agents/skills/improve/run.md` first and follow it. If it is missing, say so and stop.
+Read `~/.agents/skills/improve-all/run.md` first and follow it. If it is missing, say so and stop.
 
 The scope is the findings under discussion, not the checkout, so the Scope section and its
 arguments do not apply.
