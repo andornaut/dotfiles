@@ -72,6 +72,19 @@ committing and pushing. At any other time, commit or push only when asked.
      ssh <host> 'for r in $(gog repository ls); do gog -r "$r" git pull -q --autostash && gog -r "$r" apply; done'
      ```
 
+   - CLEANUP (added 2026-12-22): remove this step once every host has `~/.agents/skills`
+     as a link. A real folder there blocks the link, so on each host where it is one, run
+     this between the pull and the apply. It deletes only links into gog repositories and
+     folders left empty. If the folder remains, report what it holds.
+
+     ```bash
+     [ -L ~/.agents/skills ] || {
+       find ~/.agents/skills -type l -lname "*/.local/share/gog/*" -delete
+       find ~/.agents/skills -depth -type d -empty -delete
+     }
+     find ~/.claude/skills -maxdepth 1 -xtype l -lname "*/.local/share/gog/*" -delete
+     ```
+
 ## Asking the user
 
 In a subagent, never prompt the user. Finish independent work, then return each question to the
