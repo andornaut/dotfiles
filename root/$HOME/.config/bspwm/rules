@@ -21,7 +21,8 @@ discord_popout_above() {
         min_size=$(xprop -id "${node}" WM_NORMAL_HINTS 2>/dev/null |
             sed -n 's/.*minimum size: \([0-9]\+\) by \([0-9]\+\).*/\1x\2/p')
         [[ ${min_size} == 320x180 ]] || continue
-        [[ $(xprop -id "${node}" WM_CLASS 2>/dev/null) == *'"discord"'* ]] || continue
+        # "discord", or "com.discordapp.discord" from Flatpak.
+        [[ $(xprop -id "${node}" WM_CLASS 2>/dev/null) == *'discord"'* ]] || continue
         # bspc node abandons the rest of the line on a consequence that is already
         # true, so the layer and the flag are set on their own.
         bspc node "${node}" -l above
