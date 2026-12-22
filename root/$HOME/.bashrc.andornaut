@@ -195,7 +195,7 @@ function ai {
 
 Start an AI harness. Arguments not listed here are passed to it unchanged.
 
-  -h, --harness NAME  agy, claude, codex, opencode, pi or vibe
+  -h, --harness NAME  agy, claude, codex, pi or vibe
                       (default: $AI_HARNESS, else claude)
   -m, --model NAME    Model, passed to the harness as written
   -y, --yolo          Skip approval prompts
@@ -283,9 +283,6 @@ file of that name in $AI_KEYS_DIR (default: ~/.private/api-keys):
                 -c 'model_provider="openai-api"'
                 -c 'model_providers.openai-api={name="OpenAI API",base_url="https://api.openai.com/v1",env_key="OPENAI_API_KEY",wire_api="responses"}'
             )
-            ;;
-        opencode)
-            (( yolo )) && args+=(--auto)
             ;;
         vibe)
             key=MISTRAL_API_KEY

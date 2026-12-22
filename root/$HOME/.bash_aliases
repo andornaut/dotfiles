@@ -16,7 +16,6 @@ alias halt=poweroff
 alias koff='keylight --host keylight --power off'
 alias kon='keylight --host keylight --power on'
 alias o='xdg-open'
-alias opencodeyolo='ai -h opencode -y'
 alias piyolo='ai -h pi -y'
 alias pipeclip='xclip -selection c'
 alias scratch='code --new-window ~/scratch.md'
