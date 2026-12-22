@@ -34,20 +34,20 @@ selected module, record what it owns, what it exposes and who calls it.
 
 ### Review lenses
 
-**Layout**
+#### Layout
 
 - Prefer domain-first trees, with nesting that clarifies ownership or navigation. Use functional groups such as `views` where useful.
 - Place each file with the responsibility it serves. Move code whose location contradicts its owner.
 - Keep modules small to medium for the language, responsibilities and callers. Assess production size separately from co-located tests. Split a module that does unrelated jobs, and merge modules that only make sense together.
 
-**Interfaces**
+#### Interfaces
 
 - Expose narrow APIs at real caller boundaries and keep implementations private.
 - Keep related APIs at the same abstraction level, with consistent names, types, units and results.
 - Prefer context and dependencies before the subject, as in `resolveOffer(catalog, context, offer)`. Avoid wrappers solely for parameter order.
 - Remove layers that only forward, and exports and options that nothing uses.
 
-**Boundaries**
+#### Boundaries
 
 - Give each rule and each piece of state one owner. Use one canonical path for rules that should change together across features. Allow small duplication where responsibilities evolve independently.
 - Keep dependencies pointing one way. Remove cycles and reach-through into another module's internals.
