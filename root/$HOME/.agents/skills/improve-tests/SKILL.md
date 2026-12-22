@@ -10,57 +10,19 @@ Prune the suite and improve the tests that remain, apply the clear fixes and ask
 
 ## Run
 
-Arguments: `[changes | project | PATH...] [review]`. The main agent leads: it sets the
-scope, delegates the work and asks the user. An agent already running as a sub-agent
-does the work itself within its assigned scope and returns the results below.
+Read `~/.agents/skills/improve/run.md` first and follow it. If it is missing, say so and stop.
 
-1. **Set the scope.** Use the scope the user names. Otherwise check Git status at the
-   checkout root. With uncommitted changes, use `changes`: the staged, unstaged and
-   nonignored untracked files as they are now, plus companion edits they require. With a
-   clean tree, use `project`: every file. If the user asks for `changes` on a clean tree,
-   or Git status fails, say so and stop. Skip ignored, generated, vendored and binary files.
-2. **Tell the user before starting**, in one line: the skill, the scope and why, the file
-   count, and whether it edits or only reviews. For example: "improve-docs: uncommitted
-   changes (4 files), applying clear fixes. Say `project` for the whole project."
-3. **Delegate** to one sub-agent, or to several in parallel when the scope divides into
-   independent slices. Give each the path of this file, its exact files, the mode, the
-   applicable project instructions and any relevant decisions from the conversation. Give
-   edit workers disjoint files. If delegation is unavailable, do the work directly and say so.
-4. **Sort every finding.** Each sub-agent applies the clear ones and returns the rest.
-   - **Apply** when the problem is real, one fix is clearly right, it is within the scope
-     and this skill's purpose, it is easy to reverse, and it changes no public interface,
-     schema, config default, data format, dependency or deployment.
-   - **Return as a decision** when reasonable fixes lead to different outcomes, it fails any
-     test above, it is a matter of taste, or you are unsure. Deleting uncommitted work is
-     always a decision.
-   - A fix that fails its checks becomes a decision, with the failure. Restore the content
-     from just before the fix, never the last commit, so uncommitted work survives.
-   - With `review`, change nothing and return every finding.
-5. **Return results.** A sub-agent never prompts the user. It returns what it applied, the
-   checks run, what it could not verify, and each decision with its evidence, a
-   recommendation and two to four options.
-6. **Check the combined result.** The main agent reviews the full diff against the starting
-   state, including untracked files, and runs the project's checks. Never stage or commit
-   as part of the skill, and preserve unrelated work.
-7. **Ask the user.** The main agent merges duplicate decisions and puts each to the user
-   with the structured question tool, recommendation first, or in text if there is none.
-   It has a sub-agent apply the chosen options, then repeats the checks.
-8. **Report** the scope used, changes or findings, checks run, and anything unresolved or
-   not verified.
+- **Split** by behavior or subsystem. Keep cross-layer coverage of one behavior together. Give
+  sub-agents separate disposable copies and sequence shared fixture edits.
+- **Decisions:** apply a cut when a named surviving test covers the behaviour, or the behaviour is
+  clearly low-risk. Return any cut that drops coverage of an essential flow, boundary or
+  past regression, and return the lack of a container setup.
 
-### Dividing the work
+## Constraints
 
-Split by behavior or subsystem. Keep cross-layer coverage for the same behavior together. Give workers separate disposable copies and sequence shared fixture edits.
-
-## Method
-
-### Hard constraints
-
-- **Never run a test on the host.** Every suite, mutation run and harness runs in a
-  container with filesystem isolation: the repo mounted read-only and copied inside, nothing
-  else from the host mounted writable, no docker socket. A test that deletes, walks or copies
-  files can escape its temp directory (via `..`) and act on everything the user can write.
-  With no container setup for the project, run nothing and return that as a decision.
+- **Isolate every run.** Run suites, mutations and harnesses in a container with the repo
+  mounted read-only and copied inside, nothing else from the host mounted writable, and no
+  docker socket. With no container setup, run nothing.
 - **Never weaken a test to make it pass.** Determine whether a failure comes from application behavior or the
   expectation. Repair an expectation only within the authorized edit scope.
   Report application defects separately.
@@ -69,13 +31,10 @@ Split by behavior or subsystem. Keep cross-layer coverage for the same behavior 
 - **Never leave a mutation in the tree.** Revert every one, and verify.
 - **Do not change application code to suit tests** unless asked. Report the
   design problem instead; see step 5. Keep unrelated gate settings intact.
-- No emdashes, no emojis, in test names, comments or reports.
+- **Change only what is wrong.** A test that earns its cost, dies to a mutation, and names
+  its behaviour is finished. Every touched test is one you must re-prove.
 
-### Change only what is wrong
-
-A test that earns its cost, dies to a mutation, and names its behaviour is finished.
-Leave it alone. Do not restyle a suite to your taste: a large diff buries the deletions
-and corrections that matter, and every touched test is one you must re-prove.
+## Method
 
 ### 1. Measure
 
@@ -219,11 +178,7 @@ Collect these and put them in the report. Do not act on them unasked.
 | Setup differs per case in ways the name cannot express | The unit does more than one thing | Split the unit |
 | Needs an elaborate fixture to reach one branch | That branch may be unreachable, or the edge case should not exist | Delete the branch, or reject the input earlier |
 
-## Verify and report
-
-Apply a cut when a named surviving test covers the behaviour, or the behaviour is
-clearly low-risk. Return as a decision any cut that drops coverage of an essential
-flow, boundary or past regression.
+## Verify
 
 Run the affected suites and the integrated gate required by the project. Verify mutation restoration and coverage across slices.
 
@@ -237,7 +192,7 @@ Then review your own diff, hunk by hunk:
 | Did any name stop matching what the test asserts? | The rename outran the assertion. |
 | Is any hunk only a restyle? | Restore the pre-edit working version for those lines. |
 
-### Results
+## Report
 
 - Case count and wall time by layer, before and after. Report retired
   ad hoc checks and changes to the gate itself separately.

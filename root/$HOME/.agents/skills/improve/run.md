@@ -1,0 +1,66 @@
+# Run procedure
+
+Shared by `improve`, `improve-structure`, `improve-tests`, `improve-docs`,
+`improve-comments` and `prompt`. Each skill adds its own split, decisions, constraints,
+method, checks and report.
+
+## Roles
+
+- **The main agent leads.** It sets the scope, tells the user, delegates, checks the
+  combined result and asks the user. It does not do the review or the edits itself.
+- **Sub-agents do the work.** Each reviews its slice, applies the clear fixes and returns
+  the rest. A sub-agent never prompts the user and never widens its slice.
+- An agent already running as a sub-agent when it loads a skill takes the sub-agent role.
+  If sub-agents are unavailable, the main agent does the work and says so.
+
+## Scope
+
+Arguments: `[changes | project | PATH...] [review]`.
+
+| Argument | Checkout | Scope |
+| --- | --- | --- |
+| None | Uncommitted changes | `changes` |
+| None | Clean | `project` |
+| `changes` | Uncommitted changes | Staged, unstaged and nonignored untracked files as they are now |
+| `changes` | Clean | Nothing: say so and stop |
+| `project` | Either | Every file in the project |
+| `PATH...` | Either | Those files and directories |
+
+- `review` changes nothing and returns every finding.
+- Check Git status at the checkout root. If it fails, say so and stop.
+- Skip ignored, generated, vendored and binary files. Read anything else needed for
+  context, and edit outside the scope only where a change in scope requires it.
+
+## Steps
+
+1. **Tell the user** before starting, in one line: the skill, the scope and why, the file
+   count, and whether it edits. For example: "improve-docs: uncommitted changes (4 files),
+   applying clear fixes. Say `project` for the whole project."
+2. **Delegate** to one sub-agent, or to several in parallel when the scope divides into
+   independent slices. Give each the paths of this file and the skill, its exact files, the
+   mode, the applicable global and project instructions, and relevant decisions from the
+   conversation. Give edit workers disjoint files.
+3. **Sort every finding.** Apply it only when every row holds. Otherwise return it as a
+   decision.
+
+   | Apply when | Decision when |
+   | --- | --- |
+   | The problem is real and verified | It rests on a premise you cannot verify |
+   | One fix is clearly right | Reasonable fixes lead to different outcomes, or it is taste |
+   | It is within the scope and the skill's purpose | It widens either |
+   | It is easy to reverse | It is destructive, or deletes uncommitted work |
+   | It leaves public interfaces, schemas, config defaults, data formats, dependencies and deployment alone | It changes any of them |
+   | Its checks pass | Its checks fail |
+
+   To undo a failed fix, restore the content from just before it, never the last commit,
+   so uncommitted work survives.
+4. **Return** what was applied, the checks run, what could not be verified, and each
+   decision with its evidence, a recommendation and two to four options.
+5. **Check the combined result.** The main agent reviews the full diff against the starting
+   state, including untracked files, and runs the project's checks. Never stage or commit
+   as part of a skill, and leave unrelated work alone.
+6. **Ask.** The main agent merges duplicate decisions and puts each to the user with the
+   structured question tool, recommendation first, or in text if there is none. A sub-agent
+   applies the chosen options, and the main agent repeats the checks.
+7. **Report** the scope, changes or findings, checks run, and anything unresolved or not
+   verified, plus what the skill's own Report section asks for.

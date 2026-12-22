@@ -10,61 +10,21 @@ Review the project broadly, apply the clear fixes and ask the user about the res
 
 ## Run
 
-Arguments: `[changes | project | PATH...] [review]`. The main agent leads: it sets the
-scope, delegates the work and asks the user. An agent already running as a sub-agent
-does the work itself within its assigned scope and returns the results below.
+Read `~/.agents/skills/improve/run.md` first and follow it. If it is missing, say so and stop.
 
-1. **Set the scope.** Use the scope the user names. Otherwise check Git status at the
-   checkout root. With uncommitted changes, use `changes`: the staged, unstaged and
-   nonignored untracked files as they are now, plus companion edits they require. With a
-   clean tree, use `project`: every file. If the user asks for `changes` on a clean tree,
-   or Git status fails, say so and stop. Skip ignored, generated, vendored and binary files.
-2. **Tell the user before starting**, in one line: the skill, the scope and why, the file
-   count, and whether it edits or only reviews. For example: "improve-docs: uncommitted
-   changes (4 files), applying clear fixes. Say `project` for the whole project."
-3. **Delegate** to one sub-agent, or to several in parallel when the scope divides into
-   independent slices. Give each the path of this file, its exact files, the mode, the
-   applicable project instructions and any relevant decisions from the conversation. Give
-   edit workers disjoint files. If delegation is unavailable, do the work directly and say so.
-4. **Sort every finding.** Each sub-agent applies the clear ones and returns the rest.
-   - **Apply** when the problem is real, one fix is clearly right, it is within the scope
-     and this skill's purpose, it is easy to reverse, and it changes no public interface,
-     schema, config default, data format, dependency or deployment.
-   - **Return as a decision** when reasonable fixes lead to different outcomes, it fails any
-     test above, it is a matter of taste, or you are unsure. Deleting uncommitted work is
-     always a decision.
-   - A fix that fails its checks becomes a decision, with the failure. Restore the content
-     from just before the fix, never the last commit, so uncommitted work survives.
-   - With `review`, change nothing and return every finding.
-5. **Return results.** A sub-agent never prompts the user. It returns what it applied, the
-   checks run, what it could not verify, and each decision with its evidence, a
-   recommendation and two to four options.
-6. **Check the combined result.** The main agent reviews the full diff against the starting
-   state, including untracked files, and runs the project's checks. Never stage or commit
-   as part of the skill, and preserve unrelated work.
-7. **Ask the user.** The main agent merges duplicate decisions and puts each to the user
-   with the structured question tool, recommendation first, or in text if there is none.
-   It has a sub-agent apply the chosen options, then repeats the checks.
-8. **Report** the scope used, changes or findings, checks run, and anything unresolved or
-   not verified.
+- **Split** by review pass, or by subsystem for a large project. Passes overlap in files, so
+  those sub-agents only review. The main agent merges and ranks the findings, then gives the
+  clear fixes to sub-agents with disjoint files.
+- **Decisions:** return any new abstraction, cross-file rename or restructuring.
 
-### Dividing the work
+## Constraints
 
-Divide by review pass, or by subsystem for a large project. Because passes overlap in files, have those workers review only; then merge and rank the findings and give the clear fixes to workers with disjoint files.
-
-## Method
-
-### Hard constraints
-
-- **Never run a test on the host.** Use the project's container harness. With none,
-  return whether to run them as a decision.
-- **Never read secret material** (`.env`, keys, vault or sops files, `~/.private/`),
-  and never quote a value that reaches output.
 - **Do not re-litigate a recorded decision.** Sections named Decisions,
   Deliberately not built, Accepted rough edges, Deferred, or similar in
   `AGENTS.md`, `README.md` or `docs/` are settled. Raise one only with new evidence
   the record did not weigh, and say which entry it reopens. Treat remembered decisions as leads and verify them against current records.
-- **No emdashes, no emojis, no war stories** in the report. No real host names.
+
+## Method
 
 ### What good looks like
 
@@ -76,9 +36,8 @@ cite the principle a finding violates.
 | One source of truth | Define rules that must change together in one place. Independent responsibilities may use similar code. |
 | Fewest moving parts | Prefer removing code or steps before adding them. A boundary earns its place by owning a responsibility, even with one caller. Remove unused options. |
 | Behave like the standard tool | Match `cp`, `mv`, `ls`, `ssh`, `sudo`, git conventions unless there is a stated reason not to. Surprise is a cost. |
-| Fail loudly and early | Validate at the boundary. Anything unrecognised is reported, never ignored. An error names the input and the cause. |
-| Guard only real harm | Defend against data loss, privilege and secret leaks. Do not add defenses against races or misuse nobody will attempt; that is complexity with no payoff. |
-| Validate at ownership and trust boundaries | Name the source of invalid input and the boundary that owns validation. Avoid repeating a guarantee already enforced on the same data. |
+| Fail loudly and early | Validate once, at the boundary that owns the input. Anything unrecognised is reported, never ignored. An error names the input and the cause. |
+| Guard only real harm | Defend against data loss, privilege and secret leaks. Weigh what an agent or operator would do by mistake above a determined adversary or an unlikely race. |
 | Absence is not ignorance | An empty result and a failed lookup are distinct outcomes. A zero or "nothing found" that could mean "could not ask" is a defect. |
 | Consistent surface | Flags, subcommands and messages follow one grammar: verb-first acting flags, state-named modifier flags, one message shape per failure class, exit codes owned in one place. |
 | Streams and exit codes | stdout holds only what a caller consumes; everything else goes to stderr. A wrapped command's exit status is never masked. |
@@ -86,7 +45,6 @@ cite the principle a finding violates.
 | Safe defaults | The default is the safe choice; a dangerous one is opt-in, explicit, and says what it will do. Boolean flags default to false and name what they add. |
 | Consistent with sibling projects | A deviation from the user's other repositories without a written reason is a finding, even when it works. |
 | Set and forget | Prefer a rule that never needs editing over a precise one that goes stale. Temporary code is a plain constant marked `CLEANUP (added YYYY-MM-DD)`, never self-clearing. |
-| Accidental leaks first | Weigh what an agent or operator would do by mistake above a determined adversary; machinery that only stops the latter must justify its cost. |
 | No polling for what can be delivered | Block on the event, not a timer. |
 | Tests at the cheapest layer that can fail | Every test falsifiable; e2e only where the real install is the risk. |
 | Docs are reference | Current behaviour only, tables over prose, no history, each fact in one file. |
@@ -173,7 +131,12 @@ Merge duplicates, then rank by how reachable the trigger is and the impact on th
 user, then the impact on the maintainer. Check each fix's consequences (every
 platform, filesystem and caller; cost in lines) before recommending it.
 
-## Verify and report
+## Verify
+
+Confirm that every finding cites evidence and a principle, and that each applied fix passes
+the project's checks.
+
+## Report
 
 Keep the final report under about 800 words and link to concrete evidence.
 
@@ -187,7 +150,7 @@ Keep the final report under about 800 words and link to concrete evidence.
    `Evidence` is `path:line` or a command and its output. `Effort` is S, M or L.
    `Status` is `applied` or `ask`.
 3. **Applied**: one line per changed file, and the checks run with their result.
-4. **Decisions required**: one entry per `ask` item, in the form step 5 of Run gives.
+4. **Decisions required**: one entry per `ask` item, with a recommendation and two to four options.
 5. **Considered and dropped**: one line each for material findings the synthesis withdrew, with
    the reason (usually a recorded decision), so they are not raised again.
 6. **Follow-ups**: which of `improve-structure`, `improve-tests`, `improve-docs` or
