@@ -195,24 +195,26 @@ function ai {
 
 Start an AI harness. Arguments not listed here are passed to it unchanged.
 
-  -h, --harness NAME  codex, claude, vibe or pi (default: $AI_HARNESS, else claude)
+  -h, --harness NAME  agy, claude, codex, opencode, pi or vibe
+                      (default: $AI_HARNESS, else claude)
   -m, --model NAME    Model, passed to the harness as written
   -y, --yolo          Skip approval prompts
-  -a, --api           Authenticate with an API key instead of a subscription
+  -a, --api           Use an API key instead of the subscription (claude, codex
+                      and vibe)
       --help          Show this help
       --              Pass every later argument to the harness,
                       e.g. ai -h codex -- --help
 
-The home directory and own projects are trusted without asking, except by claude,
-which has no option for it.
+codex, pi and vibe trust the home directory and own projects without asking.
 
---api reads these variables, which do not need to be exported:
+--api reads the variable below, which does not need to be exported, or else the
+file of that name in $AI_KEYS_DIR (default: ~/.private/api-keys):
   claude  ANTHROPIC_API_KEY
   codex   OPENAI_API_KEY
-  vibe    MISTRAL_API_KEY
-  pi      Any of the above. A login saved in pi can take precedence.'
+  vibe    MISTRAL_API_KEY'
     local harness=${AI_HARNESS:-claude} model='' yolo=0 api=0 trusted=0 directory
-    local -a args=() passthrough=() keys=()
+    local keys_dir=${AI_KEYS_DIR:-${HOME}/.private/api-keys} key=''
+    local -a args=() passthrough=()
 
     while [[ $# -gt 0 ]]; do
         case "$1" in
@@ -258,12 +260,15 @@ which has no option for it.
     esac
 
     case "${harness}" in
+        agy)
+            (( yolo )) && args+=(--dangerously-skip-permissions)
+            ;;
         claude)
-            keys=(ANTHROPIC_API_KEY)
+            key=ANTHROPIC_API_KEY
             (( yolo )) && args+=(--dangerously-skip-permissions)
             ;;
         codex)
-            keys=(OPENAI_API_KEY)
+            key=OPENAI_API_KEY
             if (( trusted )); then
                 # Codex saves trust per project, so trust this directory for the
                 # launch. The path is a quoted TOML key.
@@ -279,23 +284,29 @@ which has no option for it.
                 -c 'model_providers.openai-api={name="OpenAI API",base_url="https://api.openai.com/v1",env_key="OPENAI_API_KEY",wire_api="responses"}'
             )
             ;;
+        opencode)
+            (( yolo )) && args+=(--auto)
+            ;;
         vibe)
-            keys=(MISTRAL_API_KEY)
+            key=MISTRAL_API_KEY
             (( trusted )) && args+=(--trust)
             (( yolo )) && args+=(--yolo)
             ;;
         pi)
-            keys=(ANTHROPIC_API_KEY OPENAI_API_KEY MISTRAL_API_KEY)
             # --yolo has no effect: pi only asks whether to trust a project.
             (( trusted )) && args+=(--approve)
             ;;
         *)
-            echo "ai: unknown harness: ${harness} (expected codex, claude, vibe or pi)" >&2
+            echo "ai: unknown harness: ${harness} (see ai --help)" >&2
             return 2
             ;;
     esac
     [[ -n ${model} ]] && args+=(--model "${model}")
 
+    if (( api )) && [[ -z ${key} ]]; then
+        echo "ai: --api applies only to claude, codex and vibe" >&2
+        return 2
+    fi
     if ! type -P "${harness}" >/dev/null; then
         echo "ai: ${harness} is not installed" >&2
         return 127
@@ -306,19 +317,24 @@ which has no option for it.
         return
     fi
 
-    local key
-    local -a found=()
-    for key in "${keys[@]}"; do
-        [[ -n ${!key} ]] && found+=("${key}")
-    done
-    if [[ ${#found[@]} -eq 0 ]]; then
-        echo "ai: --api with ${harness} requires ${keys[*]}" >&2
-        return 1
-    fi
-    # Export in a subshell so that the keys reach only this harness, and never
-    # appear in its command line.
-    ( export "${found[@]}"; exec "${harness}" "${args[@]}" "${passthrough[@]}" )
+    # A subshell, so that the key reaches only this harness, and never appears in
+    # its command line.
+    (
+        if [[ -z ${!key} && -r ${keys_dir}/${key} ]]; then
+            declare "${key}=$(<"${keys_dir}/${key}")"
+        fi
+        if [[ -z ${!key} ]]; then
+            echo "ai: --api with ${harness} requires ${key}" >&2
+            exit 1
+        fi
+        export "${key?}"
+        exec "${harness}" "${args[@]}" "${passthrough[@]}"
+    )
 }
+
+# Non-interactive, as scheduled jobs and other aliases expect.
+alias claudeyoloapi='ai -h claude -y -a -p'
+alias codexyoloapi='ai -h codex -y -a exec'
 
 PS1='${debian_chroot:+($debian_chroot)}\[\033[01;32m\]\u@\h\[\033[00m\]:\[\033[01;34m\]\W\[\033[00m\]\$ '
 PS1="\[\e]0;${debian_chroot:+($debian_chroot)}\u@\h: \w\a\]$PS1"
