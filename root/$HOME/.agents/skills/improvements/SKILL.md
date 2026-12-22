@@ -46,6 +46,11 @@ prohibited, review directly and report that limitation.
 
 Orient once, then divide independent review areas among workers. The lead merges overlapping findings and ranks the recommendations.
 
+## Asking the user
+
+In a subagent, never prompt the user. Finish independent work, then return each question to the
+parent agent with your recommendation and options, and tell it to prompt the user.
+
 ## Method
 
 ### Hard constraints
@@ -210,10 +215,7 @@ Keep the final report under about 800 words and link to concrete evidence.
    `Status` is `applied` or `ask`.
 3. **Applied**: one line per changed file, and the checks run with their result.
 4. **Decisions required**: one entry per `ask` item: the question, the
-   recommendation first, and two to four options with their consequences. The
-   forked reviewer cannot prompt, so the invoking session puts each entry to
-   the user with the harness's structured question tool and waits for an
-   explicit answer before acting on it.
+   recommendation first, and two to four options with their consequences.
 5. **Considered and dropped**: one line each for material findings the synthesis withdrew, with
    the reason (usually a recorded decision), so they are not raised again.
 6. **Follow-ups**: whether `docs` or `tests` is worth running, and why.

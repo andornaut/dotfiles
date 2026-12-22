@@ -46,6 +46,11 @@ prohibited, review directly and report that limitation.
 
 Split by topic or audience. Keep a claim and its canonical source with one worker. The lead coordinates moves and cross-links.
 
+## Asking the user
+
+In a subagent, never prompt the user. Finish independent work, then return each question to the
+parent agent with your recommendation and options, and tell it to prompt the user.
+
 ## Method
 
 ### Hard constraints

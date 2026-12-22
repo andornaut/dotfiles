@@ -73,6 +73,11 @@ committing and pushing. At any other time, commit or push only when asked.
      ssh <host> 'for r in $(gog repository ls); do gog -r "$r" git pull -q --autostash && gog -r "$r" apply; done'
      ```
 
+## Asking the user
+
+In a subagent, never prompt the user. Finish independent work, then return each question to the
+parent agent with your recommendation and options, and tell it to prompt the user.
+
 ## Repository layout
 
 - Repositories live at `~/.local/share/gog/<repository>/`.

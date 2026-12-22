@@ -60,6 +60,11 @@ from the earliest re-emitted commit onward changes. Without `--base` that is the
 ref. `--base <newest clean commit>` narrows the walk: commits the base already carries
 keep their message, identity, hash and signature.
 
+## Asking the user
+
+In a subagent, never prompt the user. Finish independent work, then return each question to the
+parent agent with your recommendation and options, and tell it to prompt the user.
+
 ## Publishing
 
 The force push is the operator's, never the agent's. Do not pass `--push`, and do not

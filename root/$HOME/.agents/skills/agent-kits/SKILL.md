@@ -18,3 +18,8 @@ current release and commands. Use them instead of remembered ones.
 - Ask the user which projects belong to a workspace if they have not said.
 - Leave folder trust prompts to the user.
 - Finish with the kit's own check command and report its result.
+
+## Asking the user
+
+In a subagent, never prompt the user. Finish independent work, then return each question to the
+parent agent with your recommendation and options, and tell it to prompt the user.

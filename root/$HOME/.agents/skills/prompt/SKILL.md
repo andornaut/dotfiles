@@ -38,6 +38,11 @@ with work that depends on it.
 Batch the questions: apply the whole first pile before asking, so the decisions
 arrive with the mechanical work already done.
 
+## Asking the user
+
+In a subagent, never prompt the user. Finish independent work, then return each question to the
+parent agent with your recommendation and options, and tell it to prompt the user.
+
 ## Order of work
 
 1. Enumerate the findings and label each one apply or ask.

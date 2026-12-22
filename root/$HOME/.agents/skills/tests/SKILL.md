@@ -46,6 +46,11 @@ prohibited, review directly and report that limitation.
 
 Split by behavior or subsystem. Keep cross-layer coverage for the same behavior together. Give workers separate disposable copies and sequence shared fixture edits.
 
+## Asking the user
+
+In a subagent, never prompt the user. Finish independent work, then return each question to the
+parent agent with your recommendation and options, and tell it to prompt the user.
+
 ## Method
 
 ### Hard constraints
