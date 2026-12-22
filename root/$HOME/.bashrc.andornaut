@@ -189,6 +189,137 @@ gogstart() {
     return ${failed}
 }
 
+# Start an AI harness with the same options whichever one it is.
+function ai {
+    local usage='Usage: ai [OPTIONS] [HARNESS_ARGS...]
+
+Start an AI harness. Arguments not listed here are passed to it unchanged.
+
+  -h, --harness NAME  codex, claude, vibe or pi (default: $AI_HARNESS, else claude)
+  -m, --model NAME    Model, passed to the harness as written
+  -y, --yolo          Skip approval prompts
+  -a, --api           Authenticate with an API key instead of a subscription
+      --help          Show this help
+      --              Pass every later argument to the harness,
+                      e.g. ai -h codex -- --help
+
+The home directory and own projects are trusted without asking, except by claude,
+which has no option for it.
+
+--api reads these variables, which do not need to be exported:
+  claude  ANTHROPIC_API_KEY
+  codex   OPENAI_API_KEY
+  vibe    MISTRAL_API_KEY
+  pi      Any of the above. A login saved in pi can take precedence.'
+    local harness=${AI_HARNESS:-claude} model='' yolo=0 api=0 trusted=0 directory
+    local -a args=() passthrough=() keys=()
+
+    while [[ $# -gt 0 ]]; do
+        case "$1" in
+            -h|--harness|-m|--model)
+                if [[ -z ${2-} || $2 == -* ]]; then
+                    echo "ai: $1 requires a value" >&2
+                    return 2
+                fi
+                case "$1" in
+                    -h|--harness) harness=$2 ;;
+                    *) model=$2 ;;
+                esac
+                shift
+                ;;
+            --harness=?*) harness=${1#*=} ;;
+            --model=?*) model=${1#*=} ;;
+            --harness=|--model=)
+                echo "ai: ${1%=} requires a value" >&2
+                return 2
+                ;;
+            -y|--yolo) yolo=1 ;;
+            -a|--api) api=1 ;;
+            --help)
+                echo "${usage}"
+                return 0
+                ;;
+            --)
+                shift
+                passthrough+=("$@")
+                break
+                ;;
+            *) passthrough+=("$1") ;;
+        esac
+        shift
+    done
+
+    # The home directory itself, not everything below it.
+    directory=$(pwd -P)
+    case "${directory}/" in
+        "${HOME}/" | \
+        "${HOME}/src/github.com/andornaut/"* | \
+        "${HOME}/src/github.com/biniambekele/"*) trusted=1 ;;
+    esac
+
+    case "${harness}" in
+        claude)
+            keys=(ANTHROPIC_API_KEY)
+            (( yolo )) && args+=(--dangerously-skip-permissions)
+            ;;
+        codex)
+            keys=(OPENAI_API_KEY)
+            if (( trusted )); then
+                # Codex saves trust per project, so trust this directory for the
+                # launch. The path is a quoted TOML key.
+                directory=${directory//\\/\\\\}
+                directory=${directory//\"/\\\"}
+                args+=(-c "projects={\"${directory}\"={trust_level=\"trusted\"}}")
+            fi
+            (( yolo )) && args+=(--dangerously-bypass-approvals-and-sandbox)
+            # Codex prefers its saved login to the variable, so name a provider
+            # that reads the variable. This leaves the saved login in place.
+            (( api )) && args+=(
+                -c 'model_provider="openai-api"'
+                -c 'model_providers.openai-api={name="OpenAI API",base_url="https://api.openai.com/v1",env_key="OPENAI_API_KEY",wire_api="responses"}'
+            )
+            ;;
+        vibe)
+            keys=(MISTRAL_API_KEY)
+            (( trusted )) && args+=(--trust)
+            (( yolo )) && args+=(--yolo)
+            ;;
+        pi)
+            keys=(ANTHROPIC_API_KEY OPENAI_API_KEY MISTRAL_API_KEY)
+            # --yolo has no effect: pi only asks whether to trust a project.
+            (( trusted )) && args+=(--approve)
+            ;;
+        *)
+            echo "ai: unknown harness: ${harness} (expected codex, claude, vibe or pi)" >&2
+            return 2
+            ;;
+    esac
+    [[ -n ${model} ]] && args+=(--model "${model}")
+
+    if ! type -P "${harness}" >/dev/null; then
+        echo "ai: ${harness} is not installed" >&2
+        return 127
+    fi
+
+    if (( ! api )); then
+        command "${harness}" "${args[@]}" "${passthrough[@]}"
+        return
+    fi
+
+    local key
+    local -a found=()
+    for key in "${keys[@]}"; do
+        [[ -n ${!key} ]] && found+=("${key}")
+    done
+    if [[ ${#found[@]} -eq 0 ]]; then
+        echo "ai: --api with ${harness} requires ${keys[*]}" >&2
+        return 1
+    fi
+    # Export in a subshell so that the keys reach only this harness, and never
+    # appear in its command line.
+    ( export "${found[@]}"; exec "${harness}" "${args[@]}" "${passthrough[@]}" )
+}
+
 PS1='${debian_chroot:+($debian_chroot)}\[\033[01;32m\]\u@\h\[\033[00m\]:\[\033[01;34m\]\W\[\033[00m\]\$ '
 PS1="\[\e]0;${debian_chroot:+($debian_chroot)}\u@\h: \w\a\]$PS1"
 
