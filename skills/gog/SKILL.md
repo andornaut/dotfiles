@@ -93,13 +93,14 @@ parent agent with your recommendation and options, and tell it to prompt the use
 
 ## Keeping the global skills in sync
 
-A global skill is written once and read by every tool. The file lives at
-`~/.agents/skills/<name>/SKILL.md`, which Codex and other harnesses read, and
-`~/.claude/skills/<name>` is a relative symlink to that directory for Claude Code.
-`gog add` refuses a symlink, so create it inside the repository and apply:
+A global skill is written once and read by every tool. The files live in the
+repository's top-level `skills/<name>/`. `~/.agents/skills`, which Codex and other
+harnesses read, is a link to that whole directory, because Codex ignores a `SKILL.md`
+that is itself a link. `~/.claude/skills/<name>` is a link to one skill, for Claude Code.
+To add a skill, write it in place, then link it inside the repository and apply:
 
 ```bash
-gog add "$HOME/.agents/skills/<name>/SKILL.md"
+mkdir ~/.agents/skills/<name>    # then write SKILL.md in it
 ln -s ../../.agents/skills/<name> ~/.local/share/gog/<repository>/root/\$HOME/.claude/skills/<name>
 gog apply
 ```
@@ -117,7 +118,7 @@ credential belongs in it.
 - **Never write a host name** into this file or any other durable file. Read hosts from
   the inventory each time.
 - Files matching `*private`, `*.private` or `*.private.*` are gitignored.
-- Of `~/.agents`, only `skills/` syncs. Of `~/.claude`, only `statusline.sh` and the
+- Of `~/.agents`, only `skills` syncs. Of `~/.claude`, only `statusline.sh` and the
   symlinks under `skills/` sync. `CLAUDE.md`, `settings.json`, `settings.local.json`,
   `projects/` and all of `~/.cursor` are gitignored, because they carry permission
   rules, MCP configs, transcripts and memory.

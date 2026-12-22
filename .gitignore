@@ -3,9 +3,9 @@
 *.private.*
 # AI assistant settings and state. Never sync these: they carry permission
 # rules, MCP server configs, per-project transcripts and memory. What is
-# authored rather than accumulated is synced, and is named here: the
-# hand-written skills under $HOME/.agents/skills/, the symlinks under
-# $HOME/.claude/skills/ that name them, so that every tool reads one SKILL.md
+# authored rather than accumulated is synced, and is named here: the link
+# $HOME/.agents/skills to the hand-written skills in this repository's skills/,
+# the symlinks under $HOME/.claude/skills/ that name them, so that every tool reads one SKILL.md
 # and a skill cannot drift between them, and $HOME/.claude/statusline.sh.
 #
 # Each directory is reopened before anything in it can be admitted, because
@@ -23,7 +23,7 @@
 # nothing under root/.
 !**/.agents/
 **/.agents/*
-!**/.agents/skills/
+!**/.agents/skills
 !**/.claude/
 **/.claude/*
 !**/.claude/skills/
