@@ -1,12 +1,12 @@
 ---
 name: improve-structure
-description: Improve a project's structure without changing its behavior, covering directory and module layout, interfaces between modules, and ownership and dependency boundaries. Invoke whenever the user prompts with exactly "improve structure" or "refactor", or asks to reorganize the project, split or merge modules, narrow an API, or fix dependency direction. Not for line-level cleanup inside a function; use simplify where available.
+description: Improve a project's structure without changing its behavior, covering directory and module layout, interfaces between modules, and ownership and dependency boundaries. Invoke whenever the user prompts with exactly "improve structure" or "refactor", or asks to reorganize the project, split or merge modules, narrow an API, or fix dependency direction. Not for the code inside a module, such as functions, classes, data structures and length limits; use improve-code.
 argument-hint: "[changes | project | PATH...]"
 ---
 
 # Improve structure
 
-Improve project layout, interfaces and boundaries while preserving behavior, apply the clear fixes and ask the user about the rest. Follow established language and ecosystem idioms. Leave code inside a function alone unless a structural change requires the edit.
+Improve project layout, interfaces and boundaries while preserving behavior, apply the clear fixes and ask the user about the rest. Follow established language and ecosystem idioms. Leave the code inside a module to `improve-code` unless a structural change requires the edit.
 
 ## Run
 
@@ -38,7 +38,7 @@ selected module, record what it owns, what it exposes and who calls it.
 
 - Prefer domain-first trees, with nesting that clarifies ownership or navigation. Use functional groups such as `views` where useful.
 - Place each file with the responsibility it serves. Move code whose location contradicts its owner.
-- Keep modules small to medium for the language, responsibilities and callers. Assess production size separately from co-located tests. Split a module that does unrelated jobs, and merge modules that only make sense together.
+- Keep modules small to medium for the language, responsibilities and callers. Assess production size separately from co-located tests. `improve-code` measures the line limits. Split a module that does unrelated jobs, and merge modules that only make sense together.
 
 #### Interfaces
 

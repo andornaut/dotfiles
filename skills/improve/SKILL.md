@@ -1,21 +1,48 @@
 ---
 name: improve
-description: Review a software project or its current changes from a user's and a developer's perspective (intuitive, principled, simple in code and operation, safe, well designed), apply the non-controversial fixes, and return every other recommendation as a decision for the user. Invoke whenever the user prompts with exactly "improve" or "improvements", or asks for a project review, design review, or improvement recommendations. For work limited to one area, use improve-structure, improve-tests, improve-docs or improve-comments.
+description: Run the full improvement pass over a software project or its current changes. Reviews it from a user's and a developer's perspective (first run, command surface, failure paths, safety, operation), then runs improve-structure, improve-code, improve-tests, improve-comments and improve-docs over the same scope, applies the non-controversial fixes, and returns every other recommendation as a decision for the user. Invoke whenever the user prompts with exactly "improve" or "improvements", or asks to improve the project as a whole. For one area only, use that skill alone.
 argument-hint: "[changes | project | PATH...]"
 ---
 
 # Improve the project
 
-Review the project broadly, apply the clear fixes and ask the user about the rest. Use `improve-structure`, `improve-tests`, `improve-docs` and `improve-comments` for deeper work in one area.
+Review the project as its user and operator, then run every `improve-*` skill over the same scope as one run. Apply the clear fixes and ask the user about the rest. For one area only, use that skill alone.
 
 ## Run
 
 Read `~/.agents/skills/improve/run.md` first and follow it. If it is missing, say so and stop.
 
-- **Split** by review pass, or by subsystem for a large project. Passes overlap in files, so
+### Stages
+
+Run the stages in order. Each starts once the preceding stage's edits pass the project's checks
+(step 5 of `run.md`), so no two stages edit the same files at once.
+
+| # | Stage | Works from | Why here |
+| --- | --- | --- | --- |
+| 1 | Review | Method in this file | Its fixes change behavior that later stages must preserve |
+| 2 | Structure | `improve-structure/SKILL.md` | Moves files before anything edits inside them |
+| 3 | Code | `improve-code/SKILL.md` | Needs the final module boundaries |
+| 4 | Tests | `improve-tests/SKILL.md` | Tests the final code |
+| 5 | Comments and docs | `improve-comments/SKILL.md`, `improve-docs/SKILL.md` | They describe the result. Run them in parallel, comments on source files and docs on the rest |
+
+- **One scope, one announcement.** The main agent resolves the scope once and names the stages
+  in its one line to the user. Every stage gets that scope as explicit paths, plus files an
+  earlier stage created or moved out of it, and does not resolve it again from Git status.
+- **Sibling stages.** Each sub-agent reads the sibling `SKILL.md` under `~/.agents/skills/` and
+  `run.md` itself, and follows them in the sub-agent role. The main agent divides the stage by
+  that skill's Split. No stage needs to invoke a skill.
+- **Hand over.** A review finding that a sibling owns goes to that stage with its evidence,
+  not into a review fix.
+- **Skip.** A stage with nothing in scope is skipped and reported. The run continues.
+- **Split** the review by pass, or by subsystem for a large project. Passes overlap in files, so
   those sub-agents only review. The main agent merges and ranks the findings, then gives the
   clear fixes to sub-agents with disjoint files.
-- **Decisions:** return any new abstraction, cross-file rename or restructuring.
+- **Decisions:** in the review, return any new abstraction, cross-file rename or restructuring.
+  Collect the decisions of every stage, merge duplicates and ask them together after stage 5.
+  Ask earlier only for a decision that a later stage cannot start without, before that stage.
+- **After the answers.** Apply the chosen options. Then repeat once, in order, the stages that
+  follow the stage each answer belongs to, limited to the files the answers changed, and apply
+  the clear fixes. Report a new decision from that repeat as open. Do not repeat again.
 
 ## Constraints
 
@@ -51,7 +78,7 @@ cite the principle a finding violates.
 
 ### Review passes
 
-Orient first with the project's entry points, applicable instructions, current design documents and relevant past decisions. Use broader files as context for concrete findings in the selected scope. Apply the relevant passes independently; each finding includes location, evidence, principle and smallest fix.
+Orient first with the project's entry points, applicable instructions, current design documents and relevant past decisions. Use broader files as context for concrete findings in the selected scope. Apply the relevant passes independently; each finding includes location, evidence, principle and smallest fix. These passes are the review no sibling skill does. Layout, code, tests, comments and docs belong to the later stages.
 
 #### First run, as a new user
 
@@ -83,34 +110,13 @@ trust of input, shell and path injection, temp files, symlink following. For eac
 is the harm real, and is the guard proportionate? Flag both missing guards and
 guards against harm that cannot happen.
 
-#### Architecture
-
-Map packages or modules and their dependencies. Look for: the same rule or list
-defined twice, a layer that only forwards, circular knowledge, global state,
-a module that does two unrelated jobs, and code whose position does not match its
-responsibility.
-
-#### Code simplicity
-
-Read the largest files and the longest functions. Look for: abstractions with one
-implementation, options and branches nothing reaches, dead code (`deadcode`,
-`cargo udeps`, `vulture`, or grep for callers), copy-paste that has drifted,
-comments that restate code or narrate history, and names that are figurative or
-wrong.
-
 #### Operation
 
 Install, upgrade, uninstall, config location, state and log files, services,
 permissions on disk, what an operator runs day to day, and what `status` or
 `doctor` style commands tell them. Is there one obvious way to do each task? What
-does an operator have to remember that the tool could tell them?
-
-#### Tests, docs and CI (survey only)
-
-Is there a container harness, and does CI run the same thing as the local command?
-Are there obvious untested risk areas? Do docs contradict the code in anything you
-found in the preceding passes? Record these briefly and name `improve-tests` or
-`improve-docs` as the follow-up; do not audit exhaustively.
+does an operator have to remember that the tool could tell them? Does CI run the same
+check command as a local run?
 
 ### Synthesis
 
@@ -133,12 +139,12 @@ platform, filesystem and caller; cost in lines) before recommending it.
 
 ## Verify
 
-Confirm that every finding cites evidence and a principle, and that each applied fix passes
-the project's checks.
+Confirm that every review finding cites evidence and a principle, that every stage ran its own
+Verify section, and that the project's checks pass on the combined result.
 
 ## Report
 
-Keep the final report under about 800 words and link to concrete evidence.
+One report for the whole run. Keep it under about 1,500 words and link to concrete evidence.
 
 1. **Assessment**: three to six sentences. What the project does well, stated
    specifically, and the one or two themes behind most findings.
@@ -147,13 +153,14 @@ Keep the final report under about 800 words and link to concrete evidence.
    | # | Area | Finding | Principle | Evidence | Fix | Effort | Status |
    | --- | --- | --- | --- | --- | --- | --- | --- |
 
-   `Evidence` is `path:line` or a command and its output. `Effort` is S, M or L.
-   `Status` is `applied` or `ask`.
-3. **Applied**: one line per changed file, and the checks run with their result.
-4. **Decisions required**: one entry per `ask` item, with a recommendation and two to four options.
-5. **Considered and dropped**: one line each for material findings the synthesis withdrew, with
+   These are the review findings. `Evidence` is `path:line` or a command and its output.
+   `Effort` is S, M or L. `Status` is `applied`, `ask`, or the stage it was handed to.
+3. **Stages**: for each sibling stage, whether it ran or was skipped and why, then what its
+   own Report section asks for, in a few lines or one table.
+4. **Applied**: changed files grouped by stage, and the checks run with their result.
+5. **Decisions required**: one entry per open decision from any stage, with a recommendation
+   and two to four options.
+6. **Considered and dropped**: one line each for material findings the synthesis withdrew, with
    the reason (usually a recorded decision), so they are not raised again.
-6. **Follow-ups**: which of `improve-structure`, `improve-tests`, `improve-docs` or
-   `improve-comments` is worth running, and why.
 7. **Not verified**: anything you could not check (no container harness, a name
    that did not resolve, a path the guard refused).

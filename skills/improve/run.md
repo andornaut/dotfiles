@@ -1,6 +1,6 @@
 # Run procedure
 
-Shared by `improve`, `improve-structure`, `improve-tests`, `improve-docs`,
+Shared by `improve`, `improve-structure`, `improve-code`, `improve-tests`, `improve-docs`,
 `improve-comments` and `prompt`. Each skill adds its own split, decisions, constraints,
 method, checks and report.
 
@@ -17,18 +17,29 @@ method, checks and report.
 
 Arguments: `[changes | project | PATH...]`.
 
+A scope the user names always wins over Git status. Plain words count as the argument:
+
+| The user says | Argument |
+| --- | --- |
+| "full project", "whole project", "everything", "full review" | `project` |
+| "my changes", "the diff" | `changes` |
+| A file or directory | `PATH` |
+
 | Argument | Checkout | Scope |
 | --- | --- | --- |
 | None | Uncommitted changes | `changes` |
 | None | Clean | `project` |
 | `changes` | Uncommitted changes | Staged, unstaged and nonignored untracked files as they are now |
 | `changes` | Clean | Nothing: say so and stop |
-| `project` | Either | Every file in the project |
+| `project` | Either | Every file in the project, uncommitted changes included |
 | `PATH...` | Either | Those files and directories |
 
 - If the scope holds nothing the skill works on, say so, offer `project` and stop. For
-  `improve-tests`, the tests that cover changed code count.
+  `improve-tests`, the tests that cover changed code count. As a stage of `improve`, report
+  the stage as skipped instead and let the run continue.
 - Check Git status at the checkout root. If it fails, say so and stop.
+- A `project` or `PATH` run over a checkout with uncommitted changes says so in its opening
+  line, and the protections for uncommitted work in the steps still apply.
 - Skip ignored, generated, vendored and binary files. Read anything else needed for
   context, and edit outside the scope only where a change in scope requires it.
 
