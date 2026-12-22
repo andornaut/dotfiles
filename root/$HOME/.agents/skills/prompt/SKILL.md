@@ -3,55 +3,41 @@ name: prompt
 description: Apply the uncontroversial findings from a code review, audit, or list of recommendations, and put every remaining decision to the user as a prompt. Invoke whenever the user prompts with exactly "prompt", or asks to fix the non-controversial issues and be asked about the rest.
 ---
 
-# prompt - Apply the clear fixes, ask about the rest
+# Prompt
 
-On "prompt", triage the current review, audit, or recommendations without asking for confirmation.
+Apply the clear fixes from the current review, audit or recommendations without asking
+for confirmation, and ask the user about the rest.
 
-## Sort every item into one of two piles
+## Run
 
-**Apply it** when all of these hold:
+The main agent leads, because the findings are in its conversation and only it can ask the
+user. An agent already running as a sub-agent sorts and applies the findings itself, then
+returns its results.
 
-- The problem is real and you agree with it.
-- One correct fix is obvious.
-- The change stays inside the scope already under discussion.
-- It is reversible, and it changes no interface, data format, dependency, or
-  deployment.
-
-**Ask about it** when any of these hold:
-
-- You disagree with the finding, or it rests on a premise you cannot verify.
-- Two or more reasonable fixes exist and they lead to different outcomes.
-- It changes a public interface, a schema, a config default, a dependency, or
-  anything a caller or another host depends on.
-- It widens scope: a cross-file rename, a refactor, a new abstraction.
-- It is destructive or hard to reverse.
-- It is a matter of taste rather than correctness.
-
-Uncertain which pile an item belongs in means it belongs in the ask pile.
-
-## How to ask
-
-Use the harness's structured question tool. Put your recommendation first and
-ask one question per decision. Wait for an explicit answer before proceeding
-with work that depends on it.
-
-Batch the questions: apply the whole first pile before asking, so the decisions
-arrive with the mechanical work already done.
-
-## Asking the user
-
-In a subagent, never prompt the user. Finish independent work, then return each question to the
-parent agent with your recommendation and options, and tell it to prompt the user.
-
-## Order of work
-
-1. Enumerate the findings and label each one apply or ask.
-2. Apply the first pile.
-3. Run the project's tests and linters. A failure blocks; fix it or report it.
-4. Ask the remaining questions.
-
-## Report
-
-- What was applied, one line per item.
-- What is waiting on an answer.
-- What you rejected outright, with the reason.
+1. **List the findings** under discussion, each with its location, evidence and any answer
+   the user already gave. If there are none, say so and stop.
+2. **Tell the user before starting**, in one line: which findings, and how many.
+3. **Delegate** to one sub-agent, or to several in parallel for independent findings. Give
+   each the path of this file, the full text of its findings, the applicable project
+   instructions and disjoint files. A few mechanical edits need no sub-agent.
+4. **Sort every finding.** Each sub-agent applies the clear ones and returns the rest.
+   - **Apply** when the problem is real, one fix is clearly right, it is within the scope
+     under discussion, it is easy to reverse, and it changes no public interface, schema,
+     config default, data format, dependency or deployment.
+   - **Return as a decision** when reasonable fixes lead to different outcomes, it fails any
+     test above, it is a matter of taste, it rests on a premise you cannot verify, or you
+     are unsure. Deleting uncommitted work is always a decision.
+   - A fix that fails its checks becomes a decision, with the failure. Restore the content
+     from just before the fix, never the last commit, so uncommitted work survives.
+   - **Reject** a finding that the evidence shows is wrong, and report the reason.
+5. **Return results.** A sub-agent never prompts the user. It returns what it applied, the
+   checks run, what it rejected, and each decision with its evidence, a recommendation and
+   two to four options.
+6. **Check the combined result.** The main agent reviews the full diff and runs the
+   project's checks. Preserve unrelated work.
+7. **Ask the user.** The main agent merges duplicate decisions and puts each to the user
+   with the structured question tool, recommendation first, or in text if there is none.
+   Work that depends on an answer waits for it. It has a sub-agent apply the chosen
+   options, then repeats the checks.
+8. **Report** what was applied, one line per item, what was rejected and why, the checks
+   run, and anything unresolved.

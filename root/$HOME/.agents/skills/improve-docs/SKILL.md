@@ -1,55 +1,56 @@
 ---
-name: docs
-description: Audit and update documentation in a software repository so it is concise, accurate and well organized. Invoke whenever the user prompts with exactly "docs", or asks to update, review, tidy, or fix the docs, README, AGENTS.md, or docs/ directory.
-context: fork
-agent: general-purpose
+name: improve-docs
+description: Audit and update documentation in a software repository so it is concise, accurate and well organized. Invoke whenever the user prompts with exactly "improve docs" or "docs", or asks to update, review, tidy, or fix the docs, README, AGENTS.md, or docs/ directory.
+argument-hint: "[changes | project | PATH...] [review]"
 ---
 
-# Repository documentation audit
+# Improve docs
 
-A direct invocation audits and improves repository documentation. A review-only request produces findings. Use this skill for written material maintained with the source checkout.
+Verify, trim and reorganize the written material maintained with the source checkout, apply the clear fixes and ask the user about the rest.
 
-## Scope
+## Run
 
-Follow applicable project instructions. Honor explicit files, directories,
-whole-project or Git-only scope first. Otherwise, read Git status at the
-checkout root before filtering by this skill's subject.
+Arguments: `[changes | project | PATH...] [review]`. The main agent leads: it sets the
+scope, delegates the work and asks the user. An agent already running as a sub-agent
+does the work itself within its assigned scope and returns the results below.
 
-- A successful clean status selects the target project. Explicit Git-only scope
-  selects zero files on a clean checkout. A dirty status selects
-  staged, unstaged and nonignored untracked files. Use current working contents,
-  including partially staged files. Use rename destinations. Use deleted paths
-  as context for affected companions and report unresolved conflicts.
-- Use `git --no-optional-locks status --porcelain=v1 -z --untracked-files=all
-  --ignore-submodules=none`. Split on NUL and strip the three-byte prefix (`XY` and a space)
-  from each status record. Preserve whitespace in the path. If either status is
-  `R` or `C`, consume the following old-path field. Deduplicate before assignment.
-- Keep the user's project boundary. Skip ignored, generated, vendored and binary
-  material unless explicitly in scope. Never read secrets or follow links
-  outside the project. If Git status fails or filtering leaves nothing, report
-  the gap without widening scope.
+1. **Set the scope.** Use the scope the user names. Otherwise check Git status at the
+   checkout root. With uncommitted changes, use `changes`: the staged, unstaged and
+   nonignored untracked files as they are now, plus companion edits they require. With a
+   clean tree, use `project`: every file. If the user asks for `changes` on a clean tree,
+   or Git status fails, say so and stop. Skip ignored, generated, vendored and binary files.
+2. **Tell the user before starting**, in one line: the skill, the scope and why, the file
+   count, and whether it edits or only reviews. For example: "improve-docs: uncommitted
+   changes (4 files), applying clear fixes. Say `project` for the whole project."
+3. **Delegate** to one sub-agent, or to several in parallel when the scope divides into
+   independent slices. Give each the path of this file, its exact files, the mode, the
+   applicable project instructions and any relevant decisions from the conversation. Give
+   edit workers disjoint files. If delegation is unavailable, do the work directly and say so.
+4. **Sort every finding.** Each sub-agent applies the clear ones and returns the rest.
+   - **Apply** when the problem is real, one fix is clearly right, it is within the scope
+     and this skill's purpose, it is easy to reverse, and it changes no public interface,
+     schema, config default, data format, dependency or deployment.
+   - **Return as a decision** when reasonable fixes lead to different outcomes, it fails any
+     test above, it is a matter of taste, or you are unsure. Deleting uncommitted work is
+     always a decision.
+   - A fix that fails its checks becomes a decision, with the failure. Restore the content
+     from just before the fix, never the last commit, so uncommitted work survives.
+   - With `review`, change nothing and return every finding.
+5. **Return results.** A sub-agent never prompts the user. It returns what it applied, the
+   checks run, what it could not verify, and each decision with its evidence, a
+   recommendation and two to four options.
+6. **Check the combined result.** The main agent reviews the full diff against the starting
+   state, including untracked files, and runs the project's checks. Never stage or commit
+   as part of the skill, and preserve unrelated work.
+7. **Ask the user.** The main agent merges duplicate decisions and puts each to the user
+   with the structured question tool, recommendation first, or in text if there is none.
+   It has a sub-agent apply the chosen options, then repeats the checks.
+8. **Report** the scope used, changes or findings, checks run, and anything unresolved or
+   not verified.
 
-For the default dirty scope, read relevant surrounding files and include any
-directly required companion edit within the skill’s purpose. Tie each one to
-the selected change. Keep unrelated cleanup outside scope. Honor explicit file
-limits and read-only requests.
-
-## Delegation
-
-Use a sub-agent for substantive work. When the harness forks the skill, count
-that lead as the delegated worker for a small pass. The lead assigns independent
-slices to additional workers when useful. Use one scope inventory and give each
-worker its mode, applicable instructions, exact ownership and verification
-requirements. Workers execute their slices without repeating orchestration.
-Sequence changes with shared dependencies. If delegation is unavailable or
-prohibited, review directly and report that limitation.
+### Dividing the work
 
 Split by topic or audience. Keep a claim and its canonical source with one worker. The lead coordinates moves and cross-links.
-
-## Asking the user
-
-In a subagent, never prompt the user. Finish independent work, then return each question to the
-parent agent with your recommendation and options, and tell it to prompt the user.
 
 ## Method
 
@@ -157,12 +158,6 @@ working directory", not "where you are standing".
 Keep shared facts in the canonical committed doc. Remove in-scope duplication. Keep links between committed pages.
 
 ## Verify and report
-
-Compare the integrated result with the starting working state, including
-selected untracked files and the Git index. Include any committed worker changes
-in the combined review. Preserve unrelated work and the initial staging state.
-Use relevant project checks with the required isolation. Report scope, changes
-or findings, verification and gaps. Explain any related work outside scope.
 
 Verify navigation, moved anchors and terminology across the integrated docs. Use the project’s pinned lint and link checks. Report corrected claims and unresolved discrepancies.
 
