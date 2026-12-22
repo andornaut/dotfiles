@@ -22,7 +22,7 @@ ai-attributions restore <timestamp>     # put one saved run back
 ```
 
 `repo-path` defaults to the current directory; more than one path runs each in turn.
-`scan` and `apply` share their flags.
+`scan` and `apply` share these flags.
 
 Flag | What it does
 --- | ---

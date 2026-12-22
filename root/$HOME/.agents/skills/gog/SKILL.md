@@ -8,7 +8,7 @@ agent: general-purpose
 # gog - Dotfiles Manager
 
 [gog](https://github.com/andornaut/gog) manages dotfiles by symlinking files from
-`~/.local/share/gog/<repository>/$HOME/` to the home directory.
+`~/.local/share/gog/<repository>/root/$HOME/` to the home directory.
 
 ## Commands
 
@@ -17,7 +17,6 @@ gog add <path>          # move a file into the repository and symlink it back
 gog apply               # link a repository's contents to the filesystem
 gog repository ls       # name the repositories
 gog git status          # run any git command inside a repository
-gog git add -f '<$HOME/path/to/file>'
 gog git commit -m "message"
 gog git push
 ```
@@ -81,7 +80,8 @@ parent agent with your recommendation and options, and tell it to prompt the use
 ## Repository layout
 
 - Repositories live at `~/.local/share/gog/<repository>/`.
-- Inside one, the home directory is the literal string `$HOME`, unexpanded.
+- Inside one, linked files live under `root/`, where the home directory is the literal
+  directory name `$HOME`, unexpanded.
 
 ## Editing managed files
 

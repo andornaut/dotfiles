@@ -1,7 +1,7 @@
 ---
 name: improve-docs
 description: Audit and update documentation in a software repository so it is concise, accurate and well organized. Invoke whenever the user prompts with exactly "improve docs" or "docs", or asks to update, review, tidy, or fix the docs, README, AGENTS.md, or docs/ directory.
-argument-hint: "[changes | project | PATH...] [review]"
+argument-hint: "[changes | project | PATH...]"
 ---
 
 # Improve docs
@@ -113,7 +113,7 @@ Keep shared facts in the canonical committed doc. Remove in-scope duplication. K
 
 ## Verify
 
-Verify navigation, moved anchors and terminology across the combined docs. Use the project’s pinned lint and link checks.
+Verify navigation, moved anchors and terminology across the combined docs. Use the project's pinned lint and link checks.
 
 Go hunk by hunk. For each one:
 

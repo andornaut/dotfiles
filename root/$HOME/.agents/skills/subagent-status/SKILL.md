@@ -9,9 +9,12 @@ Report only on this session's subagents and queued work. Do not start, stop or m
 
 ## Gather
 
-1. Run `ListAgents`. Its "Subagents" section gives each agent's id, state
-   (running or completed) and start time.
-2. Name each agent by its topic: the `description` it was spawned with, or what
+1. List the subagents with whatever the harness offers: an agent or task listing tool
+   (`ListAgents` in Claude Code), or a status command. With none, build the list from this
+   conversation: each spawn, progress message and completion. Take the state (running or
+   completed) and start time from the same source, and write "unknown" for anything it
+   does not show.
+2. Name each agent by its topic: the description or task it was given, or what
    it is working on now. Never show the raw agent id.
 3. For the current state, use the agent's latest progress line or report in this
    conversation (for example "running its final gate", "waiting for the load to
@@ -33,7 +36,7 @@ One table, newest first or grouped by state, with these columns:
 | Start-screen and pet shop rework | 22 min ago | Building the shop scene |
 
 - **Subagent:** the topic in a few words.
-- **Started:** relative time ("22 min ago").
+- **Started:** relative time ("22 min ago"), or "unknown".
 - **State:** one short phrase.
 
 After the table, at most three short lines: what is queued or waiting (merges,

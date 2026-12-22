@@ -1,12 +1,12 @@
 ---
 name: improve-tests
 description: Improve a project's test suite by pruning tests that do not earn their cost, then making the rest falsifiable, well named and at the right layer. Invoke whenever the user prompts with exactly "improve tests", "tests" or "prune-tests", or asks to review, optimize, prune, reduce, or fix the tests or test suite, or to retire one-off browser checks.
-argument-hint: "[changes | project | PATH...] [review]"
+argument-hint: "[changes | project | PATH...]"
 ---
 
 # Improve tests
 
-Prune the suite and improve the tests that remain, apply the clear fixes and ask the user about the rest. Use isolated checks in either mode.
+Prune the suite and improve the tests that remain, apply the clear fixes and ask the user about the rest. Run every check in isolation.
 
 ## Run
 
@@ -79,10 +79,17 @@ Work in disjoint batches grouped by subsystem and failure mode:
    once their consumers finish.
 4. Run the relevant checks before starting the next batch.
 
-### 3. Prove the remaining tests can fail
+### 3. Prove that tests can fail
 
 A test that cannot fail is worse than no test: it costs runtime and buys false
-confidence. Prove the tests that remain in scope before reshaping them.
+confidence. Prove a test when any of these hold:
+
+- This run adds, changes or collapses it.
+- It is unclear what failure it catches, or it matches a shape below that cannot fail.
+- A consequential cut relies on it for coverage.
+
+Leave other tests unproven and say so in the report. Prove every test in scope only when
+the user asks for it.
 
 Work one behaviour at a time, not one test at a time:
 
@@ -128,7 +135,7 @@ makes every signature it appears in worthless.
 
 Add a permanent test only for a meaningful failure the retained suite cannot catch.
 
-Use the project’s configured mutation tool when available. Leave tool installation outside the audit.
+Use the project's configured mutation tool when available. Leave tool installation outside the audit.
 
 ### 4. Reshape what survives
 
@@ -186,7 +193,7 @@ Then review your own diff, hunk by hunk:
 
 | Ask | Fail means |
 | --- | --- |
-| Is every surviving test still proven falsifiable after the edit? | You changed it and did not re-prove it. Re-run its mutation. |
+| Is every test this run added or changed proven falsifiable after the edit? | You did not re-prove it. Re-run its mutation. |
 | For each deletion: which test covers that behaviour now, or why is it low-risk enough to leave uncovered? | You can answer neither. Restore it. |
 | For each collapsed table: does each row still fail for its own reason? | Mutate once and check every row you expect to die does. |
 | Did any name stop matching what the test asserts? | The rename outran the assertion. |
@@ -199,5 +206,5 @@ Then review your own diff, hunk by hunk:
 - Every test deleted, with what it covered and what covers it now, or the coverage
   deliberately dropped. Group repetitive cuts.
 - Every test that no mutation could kill, and what you did about it.
-- Mutations run, and which tests each one killed.
+- Mutations run, which tests each one killed, and how many tests were left unproven.
 - Design problems found in step 5, as suggestions, with the test that revealed each.

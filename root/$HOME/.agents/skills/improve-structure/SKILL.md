@@ -1,7 +1,7 @@
 ---
 name: improve-structure
 description: Improve a project's structure without changing its behavior, covering directory and module layout, interfaces between modules, and ownership and dependency boundaries. Invoke whenever the user prompts with exactly "improve structure" or "refactor", or asks to reorganize the project, split or merge modules, narrow an API, or fix dependency direction. Not for line-level cleanup inside a function; use simplify where available.
-argument-hint: "[changes | project | PATH...] [review]"
+argument-hint: "[changes | project | PATH...]"
 ---
 
 # Improve structure

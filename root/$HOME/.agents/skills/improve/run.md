@@ -15,7 +15,7 @@ method, checks and report.
 
 ## Scope
 
-Arguments: `[changes | project | PATH...] [review]`.
+Arguments: `[changes | project | PATH...]`.
 
 | Argument | Checkout | Scope |
 | --- | --- | --- |
@@ -26,7 +26,8 @@ Arguments: `[changes | project | PATH...] [review]`.
 | `project` | Either | Every file in the project |
 | `PATH...` | Either | Those files and directories |
 
-- `review` changes nothing and returns every finding.
+- If the scope holds nothing the skill works on, say so, offer `project` and stop. For
+  `improve-tests`, the tests that cover changed code count.
 - Check Git status at the checkout root. If it fails, say so and stop.
 - Skip ignored, generated, vendored and binary files. Read anything else needed for
   context, and edit outside the scope only where a change in scope requires it.
@@ -34,11 +35,11 @@ Arguments: `[changes | project | PATH...] [review]`.
 ## Steps
 
 1. **Tell the user** before starting, in one line: the skill, the scope and why, the file
-   count, and whether it edits. For example: "improve-docs: uncommitted changes (4 files),
-   applying clear fixes. Say `project` for the whole project."
+   count. For example: "improve-docs: uncommitted changes (4 files). Say `project` for the
+   whole project."
 2. **Delegate** to one sub-agent, or to several in parallel when the scope divides into
-   independent slices. Give each the paths of this file and the skill, its exact files, the
-   mode, the applicable global and project instructions, and relevant decisions from the
+   independent slices. Give each the paths of this file and the skill, its exact files,
+   the applicable global and project instructions, and relevant decisions from the
    conversation. Give edit workers disjoint files.
 3. **Sort every finding.** Apply it only when every row holds. Otherwise return it as a
    decision.

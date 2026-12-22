@@ -1,7 +1,7 @@
 ---
 name: improve
 description: Review a software project or its current changes from a user's and a developer's perspective (intuitive, principled, simple in code and operation, safe, well designed), apply the non-controversial fixes, and return every other recommendation as a decision for the user. Invoke whenever the user prompts with exactly "improve" or "improvements", or asks for a project review, design review, or improvement recommendations. For work limited to one area, use improve-structure, improve-tests, improve-docs or improve-comments.
-argument-hint: "[changes | project | PATH...] [review]"
+argument-hint: "[changes | project | PATH...]"
 ---
 
 # Improve the project
@@ -51,7 +51,7 @@ cite the principle a finding violates.
 
 ### Review passes
 
-Orient first with the project’s entry points, applicable instructions, current design documents and relevant past decisions. Use broader files as context for concrete findings in the selected scope. Apply the relevant passes independently; each finding includes location, evidence, principle and smallest fix.
+Orient first with the project's entry points, applicable instructions, current design documents and relevant past decisions. Use broader files as context for concrete findings in the selected scope. Apply the relevant passes independently; each finding includes location, evidence, principle and smallest fix.
 
 #### First run, as a new user
 
