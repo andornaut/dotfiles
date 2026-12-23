@@ -29,9 +29,9 @@ alias codexyolo='ai -h codex -y'
 alias piyolo='ai -h pi -y'
 alias vibeyolo='ai -h vibe -y'
 # API key variants. Non-interactive, as scheduled jobs and other aliases expect.
-alias claudeyoloapi='ai -h claude -y -a -p'
-alias codexyoloapi='ai -h codex -y -a exec'
-alias vibeyoloapi='ai -h vibe -y -a -p'
+alias claudeyoloapi='claudeyolo -a -p'
+alias codexyoloapi='codexyolo -a exec'
+alias vibeyoloapi='vibeyolo -a -p'
 alias commit='claudeyoloapi "Run \`git start\` to pull changes, Git add and commit with a good but succint message, then Git push. Never force push. Never delete files."'
 alias gogclaude='gogstart && claudeyoloapi gog'
 
