@@ -329,10 +329,6 @@ file of that name in $AI_KEYS_DIR (default: ~/.private/api-keys):
     )
 }
 
-# Non-interactive, as scheduled jobs and other aliases expect.
-alias claudeyoloapi='ai -h claude -y -a -p'
-alias codexyoloapi='ai -h codex -y -a exec'
-
 PS1='${debian_chroot:+($debian_chroot)}\[\033[01;32m\]\u@\h\[\033[00m\]:\[\033[01;34m\]\W\[\033[00m\]\$ '
 PS1="\[\e]0;${debian_chroot:+($debian_chroot)}\u@\h: \w\a\]$PS1"
 

@@ -2,21 +2,15 @@
 # Sourced by .bashrc rather than executed, so it carries no shebang and names
 # its shell here instead.
 
-alias agyyolo='ai -h agy -y'
 alias allstop="pkill -f 'play .*whitenoise'"
 alias bc='bc -l'
-alias claudeyolo='ai -h claude -y'
-alias codexyolo='ai -h codex -y'
-alias commit='claudeyoloapi "Run \`git start\` to pull changes, Git add and commit with a good but succint message, then Git push. Never force push. Never delete files."'
 alias engage='nohup play -n -c1 -t alsa synth whitenoise lowpass -1 120 lowpass -1 120 lowpass -1 120 gain +20 >/dev/null &'
 alias f='filectrl'
-alias gogclaude='gogstart && claudeyoloapi gog'
 alias google-chrome-root='sudo google-chrome --no-sandbox --no-first-run --no-default-browser-check'
 alias halt=poweroff
 alias koff='keylight --host keylight --power off'
 alias kon='keylight --host keylight --power on'
 alias o='xdg-open'
-alias piyolo='ai -h pi -y'
 alias pipeclip='xclip -selection c'
 alias scratch='code --new-window ~/scratch.md'
 alias serve='echo "Serving ${PWD}" && docker run --network host --volume ${PWD}:/var/www/html:ro joshix/caddy'
@@ -24,9 +18,22 @@ alias sfw='sudo faramir sudo watch'
 alias til='code --new-window ~/src/github.com/andornaut/til'
 alias todo='code --new-window ~/todo.md'
 alias upgrade='sudo apt-get -y update && sudo apt-get -y dist-upgrade && sudo apt-get autoremove --purge -qq; command -v flatpak >/dev/null 2>&1 && sudo flatpak --noninteractive --system upgrade && flatpak --noninteractive --user upgrade && sudo flatpak --noninteractive --system uninstall --unused && flatpak --noninteractive --user uninstall --unused'
-alias vibeyolo='ai -h vibe -y'
 alias vol='pavolume -v'
 alias xreset='~/.config/bspwm/bspwmrc'
+
+# AI
+# `ai` is defined in .bashrc.andornaut and uses the subscription by default.
+alias agyyolo='ai -h agy -y'
+alias claudeyolo='ai -h claude -y'
+alias codexyolo='ai -h codex -y'
+alias piyolo='ai -h pi -y'
+alias vibeyolo='ai -h vibe -y'
+# API key variants. Non-interactive, as scheduled jobs and other aliases expect.
+alias claudeyoloapi='ai -h claude -y -a -p'
+alias codexyoloapi='ai -h codex -y -a exec'
+alias vibeyoloapi='ai -h vibe -y -a -p'
+alias commit='claudeyoloapi "Run \`git start\` to pull changes, Git add and commit with a good but succint message, then Git push. Never force push. Never delete files."'
+alias gogclaude='gogstart && claudeyoloapi gog'
 
 # Flatpak
 alias cb='flatpak run --user app.getclipboard.Clipboard'
