@@ -61,3 +61,5 @@ GEMINI.md
 *.sops.yml
 *.sops.yaml
 *.sops.json
+# The check tools that tests/container/package.json installs.
+node_modules/

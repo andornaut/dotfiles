@@ -1,0 +1,7 @@
+{
+  "name": "project-check-tools",
+  "private": true,
+  "dependencies": {
+    "prettier": "3.10.3"
+  }
+}
