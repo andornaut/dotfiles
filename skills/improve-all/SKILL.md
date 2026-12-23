@@ -17,13 +17,13 @@ Read `~/.agents/skills/improve-all/run.md` first and follow it. If it is missing
 Run the stages in order. Each starts once the preceding stage's edits pass the project's checks
 (step 5 of `run.md`), so no two stages edit the same files at once.
 
-| # | Stage | Works from | Why here |
-| --- | --- | --- | --- |
-| 1 | Review | Method in this file | Its fixes change behavior that later stages must preserve |
-| 2 | Structure | `improve-structure/SKILL.md` | Moves files before anything edits inside them |
-| 3 | Code | `improve-code/SKILL.md` | Needs the final module boundaries |
-| 4 | Tests | `improve-tests/SKILL.md` | Tests the final code |
-| 5 | Comments and docs | `improve-comments/SKILL.md`, `improve-docs/SKILL.md` | They describe the result. Run them in parallel, comments on source files and docs on the rest |
+| #   | Stage             | Works from                                           | Why here                                                                                      |
+| --- | ----------------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| 1   | Review            | Method in this file                                  | Its fixes change behavior that later stages must preserve                                     |
+| 2   | Structure         | `improve-structure/SKILL.md`                         | Moves files before anything edits inside them                                                 |
+| 3   | Code              | `improve-code/SKILL.md`                              | Needs the final module boundaries                                                             |
+| 4   | Tests             | `improve-tests/SKILL.md`                             | Tests the final code                                                                          |
+| 5   | Comments and docs | `improve-comments/SKILL.md`, `improve-docs/SKILL.md` | They describe the result. Run them in parallel, comments on source files and docs on the rest |
 
 - **One scope, one announcement.** The main agent resolves the scope once and names the stages
   in its one line to the user. Every stage gets that scope as explicit paths, plus files an
@@ -58,23 +58,23 @@ Run the stages in order. Each starts once the preceding stage's edits pass the p
 These are the standards to judge against. They come from the user's own projects;
 cite the principle a finding violates.
 
-| Principle | Means |
-| --- | --- |
-| One source of truth | Define rules that must change together in one place. Independent responsibilities may use similar code. |
-| Fewest moving parts | Prefer removing code or steps before adding them. A boundary earns its place by owning a responsibility, even with one caller. Remove unused options. |
-| Behave like the standard tool | Match `cp`, `mv`, `ls`, `ssh`, `sudo`, git conventions unless there is a stated reason not to. Surprise is a cost. |
-| Fail loudly and early | Validate once, at the boundary that owns the input. Anything unrecognised is reported, never ignored. An error names the input and the cause. |
-| Guard only real harm | Defend against data loss, privilege and secret leaks. Weigh what an agent or operator would do by mistake above a determined adversary or an unlikely race. |
-| Absence is not ignorance | An empty result and a failed lookup are distinct outcomes. A zero or "nothing found" that could mean "could not ask" is a defect. |
-| Consistent surface | Flags, subcommands and messages follow one grammar: verb-first acting flags, state-named modifier flags, one message shape per failure class, exit codes owned in one place. |
-| Streams and exit codes | stdout holds only what a caller consumes; everything else goes to stderr. A wrapped command's exit status is never masked. |
-| Literal naming | Names say what the thing is or does, in the precise technical term. |
-| Safe defaults | The default is the safe choice; a dangerous one is opt-in, explicit, and says what it will do. Boolean flags default to false and name what they add. |
-| Consistent with sibling projects | A deviation from the user's other repositories without a written reason is a finding, even when it works. |
-| Set and forget | Prefer a rule that never needs editing over a precise one that goes stale. Temporary code is a plain constant marked `CLEANUP (added YYYY-MM-DD)`, never self-clearing. |
-| No polling for what can be delivered | Block on the event, not a timer. |
-| Tests at the cheapest layer that can fail | Every test falsifiable; e2e only where the real install is the risk. |
-| Docs are reference | Current behaviour only, tables over prose, no history, each fact in one file. |
+| Principle                                 | Means                                                                                                                                                                        |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| One source of truth                       | Define rules that must change together in one place. Independent responsibilities may use similar code.                                                                      |
+| Fewest moving parts                       | Prefer removing code or steps before adding them. A boundary earns its place by owning a responsibility, even with one caller. Remove unused options.                        |
+| Behave like the standard tool             | Match `cp`, `mv`, `ls`, `ssh`, `sudo`, git conventions unless there is a stated reason not to. Surprise is a cost.                                                           |
+| Fail loudly and early                     | Validate once, at the boundary that owns the input. Anything unrecognised is reported, never ignored. An error names the input and the cause.                                |
+| Guard only real harm                      | Defend against data loss, privilege and secret leaks. Weigh what an agent or operator would do by mistake above a determined adversary or an unlikely race.                  |
+| Absence is not ignorance                  | An empty result and a failed lookup are distinct outcomes. A zero or "nothing found" that could mean "could not ask" is a defect.                                            |
+| Consistent surface                        | Flags, subcommands and messages follow one grammar: verb-first acting flags, state-named modifier flags, one message shape per failure class, exit codes owned in one place. |
+| Streams and exit codes                    | stdout holds only what a caller consumes; everything else goes to stderr. A wrapped command's exit status is never masked.                                                   |
+| Literal naming                            | Names say what the thing is or does, in the precise technical term.                                                                                                          |
+| Safe defaults                             | The default is the safe choice; a dangerous one is opt-in, explicit, and says what it will do. Boolean flags default to false and name what they add.                        |
+| Consistent with sibling projects          | A deviation from the user's other repositories without a written reason is a finding, even when it works.                                                                    |
+| Set and forget                            | Prefer a rule that never needs editing over a precise one that goes stale. Temporary code is a plain constant marked `CLEANUP (added YYYY-MM-DD)`, never self-clearing.      |
+| No polling for what can be delivered      | Block on the event, not a timer.                                                                                                                                             |
+| Tests at the cheapest layer that can fail | Every test falsifiable; e2e only where the real install is the risk.                                                                                                         |
+| Docs are reference                        | Current behaviour only, tables over prose, no history, each fact in one file.                                                                                                |
 
 ### Review passes
 
@@ -122,16 +122,16 @@ check command as a local run?
 
 Re-read the findings as the project's author defending the code:
 
-| Drop a finding when | Keep it when |
-| --- | --- |
-| A recorded decision covers it | New evidence the record did not weigh |
-| It is taste, not a principle from the table | It violates a named principle |
-| The fix adds more than it removes | The fix deletes code, a flag, a concept or a step |
-| It defends against harm nobody will cause | The harm is real: data, privilege, secrets |
-| It needs a contrived setup to trigger | A real user or operator can reach the trigger |
-| Code looks unreferenced but `git log` shows it is new scaffolding | Nothing calls it and nothing is planned to |
-| A dependency is a patch release behind | It is end of life or has an advisory |
-| You cannot point to a line or a command output | The evidence is concrete, and any external claim is quoted from its source |
+| Drop a finding when                                               | Keep it when                                                               |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| A recorded decision covers it                                     | New evidence the record did not weigh                                      |
+| It is taste, not a principle from the table                       | It violates a named principle                                              |
+| The fix adds more than it removes                                 | The fix deletes code, a flag, a concept or a step                          |
+| It defends against harm nobody will cause                         | The harm is real: data, privilege, secrets                                 |
+| It needs a contrived setup to trigger                             | A real user or operator can reach the trigger                              |
+| Code looks unreferenced but `git log` shows it is new scaffolding | Nothing calls it and nothing is planned to                                 |
+| A dependency is a patch release behind                            | It is end of life or has an advisory                                       |
+| You cannot point to a line or a command output                    | The evidence is concrete, and any external claim is quoted from its source |
 
 Merge duplicates, then rank by how reachable the trigger is and the impact on the
 user, then the impact on the maintainer. Check each fix's consequences (every
@@ -150,11 +150,12 @@ One report for the whole run. Keep it under about 1,500 words and link to concre
    specifically, and the one or two themes behind most findings.
 2. **Recommendations**, a table ranked most important first:
 
-   | # | Area | Finding | Principle | Evidence | Fix | Effort | Status |
-   | --- | --- | --- | --- | --- | --- | --- | --- |
+   | #   | Area | Finding | Principle | Evidence | Fix | Effort | Status |
+   | --- | ---- | ------- | --------- | -------- | --- | ------ | ------ |
 
    These are the review findings. `Evidence` is `path:line` or a command and its output.
    `Effort` is S, M or L. `Status` is `applied`, `ask`, or the stage it was handed to.
+
 3. **Stages**: for each sibling stage, whether it ran or was skipped and why, then what its
    own Report section asks for, in a few lines or one table.
 4. **Applied**: changed files grouped by stage, and the checks run with their result.

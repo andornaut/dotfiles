@@ -11,108 +11,108 @@ $spacing: 15px;
 
 // Base styles
 window {
-    color: $text-color;
-    font-family: "DejaVu Sans Condensed", "DejaVu Sans Mono", sans-serif;
-    font-size: 16px;
+  color: $text-color;
+  font-family: "DejaVu Sans Condensed", "DejaVu Sans Mono", sans-serif;
+  font-size: 16px;
 }
 
 button {
-    all: unset;
+  all: unset;
 
-    &:hover {
-        background: $focused-color;
-    }
+  &:hover {
+    background: $focused-color;
+  }
 
-    &:active {
-        background: $active-color;
-    }
+  &:active {
+    background: $active-color;
+  }
 }
 
 // Common classes
 .icon {
-    font-family: FontAwesome;
+  font-family: FontAwesome;
 }
 
 .bar {
-    background: $normal-color;
+  background: $normal-color;
 }
 
 .revealer {
-    transition: 250ms ease-out;
+  transition: 250ms ease-out;
 }
 
 // Widget styles
 .battery,
 .datetime,
 .temperature {
-    padding: $spacing 0;
+  padding: $spacing 0;
 }
 
 .battery__label,
 .datetime__label,
 .temperature__label,
 .volume__label {
-    padding-bottom: $spacing;
+  padding-bottom: $spacing;
 }
 
 .datetime {
-    &:hover {
-        background: $focused-color;
-    }
+  &:hover {
+    background: $focused-color;
+  }
 
-    &__date,
-    &__time {
-        font-size: 14px;
-    }
+  &__date,
+  &__time {
+    font-size: 14px;
+  }
 
-    &__date {
-        padding-bottom: 5px;
-    }
+  &__date {
+    padding-bottom: 5px;
+  }
 }
 
 .desktops__desktop {
-    border-bottom: 1px solid $focused-color;
-    color: inherit;
-    padding: $spacing;
+  border-bottom: 1px solid $focused-color;
+  color: inherit;
+  padding: $spacing;
 
-    &--occupied,
-    &--active {
-        background: $active-color;
-    }
+  &--occupied,
+  &--active {
+    background: $active-color;
+  }
 
-    &--focused {
-        /* Must be below --occupied to take precedence */
-        background: $focused-color;
-    }
+  &--focused {
+    /* Must be below --occupied to take precedence */
+    background: $focused-color;
+  }
 
-    &--urgent {
-        /* Must be below --focused to take precedence */
-        background: $urgent-color;
-    }
+  &--urgent {
+    /* Must be below --focused to take precedence */
+    background: $urgent-color;
+  }
 }
 
 .system .button,
 .volume .button {
-    padding: $spacing 0;
+  padding: $spacing 0;
 }
 
 .systray {
-    /* Systray popup menus can be styled with:
+  /* Systray popup menus can be styled with:
      * https://github.com/elkowar/eww/issues/1244
      */
-    padding: $spacing 0;
+  padding: $spacing 0;
 
-    & > * {
-        min-width: 48px;
+  & > * {
+    min-width: 48px;
 
-        &:hover {
-            background-color: $focused-color;
-        }
+    &:hover {
+      background-color: $focused-color;
     }
+  }
 }
 
 .bottom-section .widget {
-    border-top: 1px solid $focused-color;
+  border-top: 1px solid $focused-color;
 }
 
 // Calendar styles
@@ -120,50 +120,52 @@ button {
  * the calendar window itself: a band around the calendar's frame, matching the
  * active-desktop fill in the workspace switcher. */
 .calendar {
-    background: $active-color;
-    padding: 10px;
+  background: $active-color;
+  padding: 10px;
 
-    &__month {
-        background: $normal-color;
-        border: 1px solid $focused-color;
-        border-radius: 4px;
-        color: $text-color-strong;
-        /* GTK adds this padding to every row rather than to the widget, so the
+  &__month {
+    background: $normal-color;
+    border: 1px solid $focused-color;
+    border-radius: 4px;
+    color: $text-color-strong;
+    /* GTK adds this padding to every row rather than to the widget, so the
          * inset between the frame and the grid is the inner-border instead. */
-        padding: 4px 8px;
-        -GtkCalendar-inner-border: 6;
+    padding: 4px 8px;
+    /* Prettier lowercases this name, and GTK property names are case-sensitive. */
+    /* prettier-ignore */
+    -GtkCalendar-inner-border: 6;
 
-        /* Month/year header and its navigation arrows. GTK re-renders this
+    /* Month/year header and its navigation arrows. GTK re-renders this
          * node once per section, so the frame above has to be cleared here or
          * it is drawn around the header too. */
-        &.header,
-        &.button {
-            border: none;
-            color: $text-color-strong;
-        }
+    &.header,
+    &.button {
+      border: none;
+      color: $text-color-strong;
+    }
 
-        /* Day-of-week column labels */
-        &.highlight {
-            color: $text-color;
-            font-weight: bold;
-        }
+    /* Day-of-week column labels */
+    &.highlight {
+      color: $text-color;
+      font-weight: bold;
+    }
 
-        /* Days from the adjacent months, deliberately de-emphasized */
-        &:indeterminate {
-            color: $focused-color;
-        }
+    /* Days from the adjacent months, deliberately de-emphasized */
+    &:indeterminate {
+      color: $focused-color;
+    }
 
-        &:selected {
-            /* GTK keeps the day number at the top edge of its padded cell, so
+    &:selected {
+      /* GTK keeps the day number at the top edge of its padded cell, so
              * paint a band of one line height there rather than filling the
              * cell, which would leave the number sitting high in the fill. */
-            background-color: transparent;
-            background-image: linear-gradient($active-color, $active-color);
-            background-position: top;
-            background-repeat: no-repeat;
-            background-size: 100% 1.2em;
-            border-radius: 3px;
-            color: $text-color-strong;
-        }
+      background-color: transparent;
+      background-image: linear-gradient($active-color, $active-color);
+      background-position: top;
+      background-repeat: no-repeat;
+      background-size: 100% 1.2em;
+      border-radius: 3px;
+      color: $text-color-strong;
     }
+  }
 }

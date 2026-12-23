@@ -58,15 +58,15 @@ so a repeat run on an unchanged suite should find nothing to prune.
 Combining cases into one test body, or moving them to another routinely run job, is
 not a reduction when the same checks still run.
 
-| Delete | Keep |
-| --- | --- |
-| Repeats its own mock setup, or asserts what the types, framework or a library already guarantee | Your use of a library at your boundary, and behaviour types cannot express |
-| Catches the same failure as a cheaper or clearer test | The cheaper, clearer one, plus any distinct boundary |
-| Tests a private helper already covered through the public interface | The public-interface test |
-| Asserts implementation detail that changes without a behaviour change | Observable outcomes |
-| Checks a simple, low-churn path where a regression is cheap | Essential flows, distinct failure paths, and regressions that are serious or recurring: lost data, double charges, authorization errors, blocked startup |
-| One-off browser verification whose outcome is recorded against its work ID | Browser checks of critical paths where real input, layout, storage or lifecycle can fail independently |
-| Runtime tests of ordinary docs or copy | Cheap lint and link checks, and tests of machine-consumed documents or executable examples |
+| Delete                                                                                          | Keep                                                                                                                                                     |
+| ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Repeats its own mock setup, or asserts what the types, framework or a library already guarantee | Your use of a library at your boundary, and behaviour types cannot express                                                                               |
+| Catches the same failure as a cheaper or clearer test                                           | The cheaper, clearer one, plus any distinct boundary                                                                                                     |
+| Tests a private helper already covered through the public interface                             | The public-interface test                                                                                                                                |
+| Asserts implementation detail that changes without a behaviour change                           | Observable outcomes                                                                                                                                      |
+| Checks a simple, low-churn path where a regression is cheap                                     | Essential flows, distinct failure paths, and regressions that are serious or recurring: lost data, double charges, authorization errors, blocked startup |
+| One-off browser verification whose outcome is recorded against its work ID                      | Browser checks of critical paths where real input, layout, storage or lifecycle can fail independently                                                   |
+| Runtime tests of ordinary docs or copy                                                          | Cheap lint and link checks, and tests of machine-consumed documents or executable examples                                                               |
 
 Work in disjoint batches grouped by subsystem and failure mode:
 
@@ -105,10 +105,10 @@ the mutation may simply have missed its behaviour.
 
 **Know what your operators cannot reach.** Survival proves nothing on its own.
 
-| Operator | Blind to |
-| --- | --- |
-| Appending to a string literal | Assertions that check a substring, which still hold |
-| Flipping a comparison or a boolean | Input-shape variation: one regex, many accepted forms |
+| Operator                             | Blind to                                                        |
+| ------------------------------------ | --------------------------------------------------------------- |
+| Appending to a string literal        | Assertions that check a substring, which still hold             |
+| Flipping a comparison or a boolean   | Input-shape variation: one regex, many accepted forms           |
 | Anything that makes the code do less | Tests asserting an absence, which pass harder when it does less |
 
 An equivalent mutant, one that cannot change behaviour, is not a gap either.
@@ -118,12 +118,12 @@ than a test.
 
 Common tests that survive every mutation:
 
-| Shape | Why it cannot fail |
-| --- | --- |
-| Asserts on a mock's configured return value | It tests the mock |
-| Calls the unit but asserts nothing, or `assert True` | No claim |
-| Snapshot or golden output nobody reviews | Records behaviour, does not judge it |
-| Only asserts "did not raise" on a function that cannot raise | Vacuous |
+| Shape                                                        | Why it cannot fail                   |
+| ------------------------------------------------------------ | ------------------------------------ |
+| Asserts on a mock's configured return value                  | It tests the mock                    |
+| Calls the unit but asserts nothing, or `assert True`         | No claim                             |
+| Snapshot or golden output nobody reviews                     | Records behaviour, does not judge it |
+| Only asserts "did not raise" on a function that cannot raise | Vacuous                              |
 
 Tests killed by the same mutations are candidates for consolidation only when the
 operators can tell them apart. Two cases that feed different inputs to one regex
@@ -141,11 +141,11 @@ Use the project's configured mutation tool when available. Leave tool installati
 
 **Layer.** Prefer the cheapest layer that can fail for the right reason.
 
-| Layer | Exercises | Use for |
-| --- | --- | --- |
-| Unit | One module through its public interface, no I/O | The default. Most logic belongs here |
-| Integration | Real collaborators: filesystem, database, subprocess | Where the contract with that collaborator is the risk |
-| End to end | The shipped artifact from outside: spawn the CLI, drive the browser, call the service over HTTP | A few paths a user actually takes |
+| Layer       | Exercises                                                                                       | Use for                                               |
+| ----------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| Unit        | One module through its public interface, no I/O                                                 | The default. Most logic belongs here                  |
+| Integration | Real collaborators: filesystem, database, subprocess                                            | Where the contract with that collaborator is the risk |
+| End to end  | The shipped artifact from outside: spawn the CLI, drive the browser, call the service over HTTP | A few paths a user actually takes                     |
 
 An end-to-end test that imports application code is a unit test in costume. If it
 does not go through the same entry point a user does, it is not end to end, and it
@@ -176,14 +176,14 @@ why this input is the dangerous one.
 A test that is hard to write is reporting a problem in the code, not in itself.
 Collect these and put them in the report. Do not act on them unasked.
 
-| Symptom in the test | Likely cause | Suggest |
-| --- | --- | --- |
-| Long arrange block, many mocks | The unit has too many collaborators | Split it, or inject fewer |
-| Many near-identical cases at an input boundary | The input space is too permissive | Validate and normalise at the boundary, fail fast |
-| Asserts on internal state | The behaviour is not observable through the interface | Return it, or stop testing it |
-| Asserts the order of internal calls | Implementation is leaking into the contract | Assert outcomes |
-| Setup differs per case in ways the name cannot express | The unit does more than one thing | Split the unit |
-| Needs an elaborate fixture to reach one branch | That branch may be unreachable, or the edge case should not exist | Delete the branch, or reject the input earlier |
+| Symptom in the test                                    | Likely cause                                                      | Suggest                                           |
+| ------------------------------------------------------ | ----------------------------------------------------------------- | ------------------------------------------------- |
+| Long arrange block, many mocks                         | The unit has too many collaborators                               | Split it, or inject fewer                         |
+| Many near-identical cases at an input boundary         | The input space is too permissive                                 | Validate and normalise at the boundary, fail fast |
+| Asserts on internal state                              | The behaviour is not observable through the interface             | Return it, or stop testing it                     |
+| Asserts the order of internal calls                    | Implementation is leaking into the contract                       | Assert outcomes                                   |
+| Setup differs per case in ways the name cannot express | The unit does more than one thing                                 | Split the unit                                    |
+| Needs an elaborate fixture to reach one branch         | That branch may be unreachable, or the edge case should not exist | Delete the branch, or reject the input earlier    |
 
 ## Verify
 
@@ -191,13 +191,13 @@ Run the affected suites and the integrated gate required by the project. Verify 
 
 Then review your own diff, hunk by hunk:
 
-| Ask | Fail means |
-| --- | --- |
-| Is every test this run added or changed proven falsifiable after the edit? | You did not re-prove it. Re-run its mutation. |
-| For each deletion: which test covers that behaviour now, or why is it low-risk enough to leave uncovered? | You can answer neither. Restore it. |
-| For each collapsed table: does each row still fail for its own reason? | Mutate once and check every row you expect to die does. |
-| Did any name stop matching what the test asserts? | The rename outran the assertion. |
-| Is any hunk only a restyle? | Restore the pre-edit working version for those lines. |
+| Ask                                                                                                       | Fail means                                              |
+| --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| Is every test this run added or changed proven falsifiable after the edit?                                | You did not re-prove it. Re-run its mutation.           |
+| For each deletion: which test covers that behaviour now, or why is it low-risk enough to leave uncovered? | You can answer neither. Restore it.                     |
+| For each collapsed table: does each row still fail for its own reason?                                    | Mutate once and check every row you expect to die does. |
+| Did any name stop matching what the test asserts?                                                         | The rename outran the assertion.                        |
+| Is any hunk only a restyle?                                                                               | Restore the pre-edit working version for those lines.   |
 
 ## Report
 

@@ -31,8 +31,8 @@ Report only on this session's subagents and queued work. Do not start, stop or m
 
 One table, newest first or grouped by state, with these columns:
 
-| Subagent | Started | State |
-| --- | --- | --- |
+| Subagent                         | Started    | State                   |
+| -------------------------------- | ---------- | ----------------------- |
 | Start-screen and pet shop rework | 22 min ago | Building the shop scene |
 
 - **Subagent:** the topic in a few words.

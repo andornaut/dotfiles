@@ -39,11 +39,11 @@ Read `~/.agents/skills/improve-all/run.md` first and follow it. If it is missing
 Measure whole files, also when the scope is `changes`. Use the project's configured tool when it
 has one. Record the result before editing.
 
-| Unit | Limit | Counted as |
-| --- | --- | --- |
-| File | Under 1,000 lines | Physical lines of production code, without co-located tests |
-| Function or method | Under 100 lines | Signature to closing line |
-| Import graph | No cycles | Cycles that include a file in scope, from the project's tool or the import statements |
+| Unit               | Limit             | Counted as                                                                            |
+| ------------------ | ----------------- | ------------------------------------------------------------------------------------- |
+| File               | Under 1,000 lines | Physical lines of production code, without co-located tests                           |
+| Function or method | Under 100 lines   | Signature to closing line                                                             |
+| Import graph       | No cycles         | Cycles that include a file in scope, from the project's tool or the import statements |
 
 - Generated files, data tables and a function that is one declarative literal do not count.
 - List test files separately under the same limits. Split a test file only by the behavior it
@@ -53,19 +53,19 @@ has one. Record the result before editing.
 
 Read every file in scope, largest and longest first. Each row is a criterion.
 
-| Area | Finding | Fix |
-| --- | --- | --- |
-| Dead weight | Code, parameters, options or branches that nothing reaches (`deadcode`, `cargo udeps`, `vulture`, or search for callers); an abstraction with one implementation that owns no responsibility; a wrapper that only forwards | Delete or inline it |
-| Duplication | The same rule written twice inside a module, or copies that have drifted | One definition. Leave similar code that changes for different reasons |
-| Control flow | Nesting past three levels; a boolean parameter that selects between two behaviors; a condition repeated across branches | Guard clauses, two functions, one decision point |
-| Abstraction level | A function that mixes orchestration with detail work | Named steps at one level, details in helpers |
-| Interface consistency | Sibling functions, methods or commands in one module or class that differ in parameter order, naming, units, return shape or error convention for the same kind of thing | Align private ones to the majority convention. Public ones are decisions |
-| Command line | Commands, flags, messages or exit codes, read from the parser, that break the program's own grammar | Unify the code behind them, such as one parsing path and one owner for exit codes. A rename or changed output is a decision |
-| Encapsulation | State or helpers visible beyond their users; a caller that mutates or reads another object's internals; mutable module-level state | Make it private, move the operation to the owner of the data, or pass the state in |
-| Pure functions | Computation mixed with I/O, time, randomness or shared state; a class that holds state only to pass it between its methods | Compute in a pure function that takes values and returns a result, and keep the effect in its caller. Use plain functions unless an invariant needs protecting |
-| Data structures | A list searched by key; parallel arrays; booleans or strings that together encode a state; an invalid combination the type allows | A map or set, a record, an enumeration or tagged union |
-| Algorithms | Nested scans where an index gives the same result; a value recomputed inside a loop; a hand-written version of a standard library function | Replace it when results, order and errors stay identical. Tune performance only for a measured need |
-| Names | A name that is figurative or says something the code does not do | The literal technical term. Apply inside one file, and return a cross-file rename |
+| Area                  | Finding                                                                                                                                                                                                                    | Fix                                                                                                                                                            |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dead weight           | Code, parameters, options or branches that nothing reaches (`deadcode`, `cargo udeps`, `vulture`, or search for callers); an abstraction with one implementation that owns no responsibility; a wrapper that only forwards | Delete or inline it                                                                                                                                            |
+| Duplication           | The same rule written twice inside a module, or copies that have drifted                                                                                                                                                   | One definition. Leave similar code that changes for different reasons                                                                                          |
+| Control flow          | Nesting past three levels; a boolean parameter that selects between two behaviors; a condition repeated across branches                                                                                                    | Guard clauses, two functions, one decision point                                                                                                               |
+| Abstraction level     | A function that mixes orchestration with detail work                                                                                                                                                                       | Named steps at one level, details in helpers                                                                                                                   |
+| Interface consistency | Sibling functions, methods or commands in one module or class that differ in parameter order, naming, units, return shape or error convention for the same kind of thing                                                   | Align private ones to the majority convention. Public ones are decisions                                                                                       |
+| Command line          | Commands, flags, messages or exit codes, read from the parser, that break the program's own grammar                                                                                                                        | Unify the code behind them, such as one parsing path and one owner for exit codes. A rename or changed output is a decision                                    |
+| Encapsulation         | State or helpers visible beyond their users; a caller that mutates or reads another object's internals; mutable module-level state                                                                                         | Make it private, move the operation to the owner of the data, or pass the state in                                                                             |
+| Pure functions        | Computation mixed with I/O, time, randomness or shared state; a class that holds state only to pass it between its methods                                                                                                 | Compute in a pure function that takes values and returns a result, and keep the effect in its caller. Use plain functions unless an invariant needs protecting |
+| Data structures       | A list searched by key; parallel arrays; booleans or strings that together encode a state; an invalid combination the type allows                                                                                          | A map or set, a record, an enumeration or tagged union                                                                                                         |
+| Algorithms            | Nested scans where an index gives the same result; a value recomputed inside a loop; a hand-written version of a standard library function                                                                                 | Replace it when results, order and errors stay identical. Tune performance only for a measured need                                                            |
+| Names                 | A name that is figurative or says something the code does not do                                                                                                                                                           | The literal technical term. Apply inside one file, and return a cross-file rename                                                                              |
 
 ### 3. Fix size and cycles
 
@@ -84,11 +84,11 @@ whose removal or narrowing would delete a whole code path, type, parameter or fi
 uses it in callers, tests, docs and configuration. Offer it only when the saving is that large.
 State each one as:
 
-| Field | Content |
-| --- | --- |
-| Given up | The exact behavior or flexibility lost, and who uses it today |
-| Simpler | The branches, parameters, types, files and approximate lines removed |
-| Options | Drop it, narrow it, or keep it, with a recommendation |
+| Field    | Content                                                              |
+| -------- | -------------------------------------------------------------------- |
+| Given up | The exact behavior or flexibility lost, and who uses it today        |
+| Simpler  | The branches, parameters, types, files and approximate lines removed |
+| Options  | Drop it, narrow it, or keep it, with a recommendation                |
 
 ## Verify
 

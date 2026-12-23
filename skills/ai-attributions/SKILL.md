@@ -24,16 +24,16 @@ ai-attributions restore <timestamp>     # put one saved run back
 `repo-path` defaults to the current directory; more than one path runs each in turn.
 `scan` and `apply` share these flags.
 
-Flag | What it does
---- | ---
-`--base ref` | only the commits the refs in scope add over `ref`
-`--current-branch` | only the branch that is checked out, not every local branch and tag
-`--exclude glob` | skip refs matching this glob (repeatable)
-`--exit-code` | exit 1 when anything is found, as `git diff` does
-`--identity identity` | identity for agent-authored commits, or `none` to leave them alone
-`--emdashes` | also rewrite emdashes and endashes, in file content as well as messages
-`--agents-files` | also report the agent instruction files the ref tips carry
-`--verbose` | list every commit rather than a summary
+| Flag                  | What it does                                                            |
+| --------------------- | ----------------------------------------------------------------------- |
+| `--base ref`          | only the commits the refs in scope add over `ref`                       |
+| `--current-branch`    | only the branch that is checked out, not every local branch and tag     |
+| `--exclude glob`      | skip refs matching this glob (repeatable)                               |
+| `--exit-code`         | exit 1 when anything is found, as `git diff` does                       |
+| `--identity identity` | identity for agent-authored commits, or `none` to leave them alone      |
+| `--emdashes`          | also rewrite emdashes and endashes, in file content as well as messages |
+| `--agents-files`      | also report the agent instruction files the ref tips carry              |
+| `--verbose`           | list every commit rather than a summary                                 |
 
 ## Workflow
 

@@ -19,20 +19,20 @@ Arguments: `[changes | project | PATH...]`.
 
 A scope the user names always wins over Git status. Plain words count as the argument:
 
-| The user says | Argument |
-| --- | --- |
+| The user says                                                | Argument  |
+| ------------------------------------------------------------ | --------- |
 | "full project", "whole project", "everything", "full review" | `project` |
-| "my changes", "the diff" | `changes` |
-| A file or directory | `PATH` |
+| "my changes", "the diff"                                     | `changes` |
+| A file or directory                                          | `PATH`    |
 
-| Argument | Checkout | Scope |
-| --- | --- | --- |
-| None | Uncommitted changes | `changes` |
-| None | Clean | `project` |
+| Argument  | Checkout            | Scope                                                           |
+| --------- | ------------------- | --------------------------------------------------------------- |
+| None      | Uncommitted changes | `changes`                                                       |
+| None      | Clean               | `project`                                                       |
 | `changes` | Uncommitted changes | Staged, unstaged and nonignored untracked files as they are now |
-| `changes` | Clean | Nothing: say so and stop |
-| `project` | Either | Every file in the project, uncommitted changes included |
-| `PATH...` | Either | Those files and directories |
+| `changes` | Clean               | Nothing: say so and stop                                        |
+| `project` | Either              | Every file in the project, uncommitted changes included         |
+| `PATH...` | Either              | Those files and directories                                     |
 
 - If the scope holds nothing the skill works on, say so, offer `project` and stop. For
   `improve-tests`, the tests that cover changed code count. As a stage of `improve-all`, report
@@ -55,17 +55,18 @@ A scope the user names always wins over Git status. Plain words count as the arg
 3. **Sort every finding.** Apply it only when every row holds. Otherwise return it as a
    decision.
 
-   | Apply when | Decision when |
-   | --- | --- |
-   | The problem is real and verified | It rests on a premise you cannot verify |
-   | One fix is clearly right | Reasonable fixes lead to different outcomes, or it is taste |
-   | It is within the scope and the skill's purpose | It widens either |
-   | It is easy to reverse | It is destructive, or deletes uncommitted work |
-   | It leaves public interfaces, schemas, config defaults, data formats, dependencies and deployment alone | It changes any of them |
-   | Its checks pass | Its checks fail |
+   | Apply when                                                                                             | Decision when                                               |
+   | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
+   | The problem is real and verified                                                                       | It rests on a premise you cannot verify                     |
+   | One fix is clearly right                                                                               | Reasonable fixes lead to different outcomes, or it is taste |
+   | It is within the scope and the skill's purpose                                                         | It widens either                                            |
+   | It is easy to reverse                                                                                  | It is destructive, or deletes uncommitted work              |
+   | It leaves public interfaces, schemas, config defaults, data formats, dependencies and deployment alone | It changes any of them                                      |
+   | Its checks pass                                                                                        | Its checks fail                                             |
 
    To undo a failed fix, restore the content from just before it, never the last commit,
    so uncommitted work survives.
+
 4. **Return** what was applied, the checks run, what could not be verified, and each
    decision with its evidence, a recommendation and two to four options.
 5. **Check the combined result.** The main agent reviews the full diff against the starting
