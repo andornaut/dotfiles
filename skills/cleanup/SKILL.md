@@ -27,8 +27,11 @@ Stop and remove what is no longer necessary:
 - Spent: its work is done, such as a finished test container, a watch on a closed run or a server started for one check.
 - Hung, stalled or broken: a task running for more than 2 hours, or visibly failing, whose output and CPU time stay unchanged across two checks a few minutes apart, that crash loops, or that waits on a prompt, lock or event that will not arrive. An idle server waiting for requests is not stalled.
 - Duplicate: a second copy serving the same owner where only one is connected.
+- Unused images: a locally built image that no container uses and whose checkout, worktree or task is gone, or that a newer build has replaced. Check images tagged by a hash of the checkout path are spent once no existing checkout hashes to the tag. Count tags as well as image IDs, and remove every spent tag, since one image can carry many.
 
 Keep services that have a current consumer or run by design, such as delivery runners, live sessions and their connected MCP servers. Age or idleness alone gives no clearance.
+
+A `keep` label only exempts an image from the scheduled prune. It does not show that the image is in use, so apply the same checks to labelled images. Put the label only on an image that later work reuses and that is costly to rebuild, on the final stage that needs it, because stages built from a labelled stage inherit it. When a build leaves an image per worktree or run, fix its labels or tags in the project that owns it. Remove a worktree's check image together with the worktree.
 
 Act directly on your own resources and on orphans. For a live owner's resource, send the owner its ID, runtime and evidence, and leave it running unless an existing release covers it. Save the logs of a stalled or broken task to your scratch and record the cause before stopping it. Report what you stopped, what still runs and why, with the expected finish of work in progress.
 
