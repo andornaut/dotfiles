@@ -170,18 +170,34 @@ xresize() {
     xdotool windowsize "$wid" "$w" "$h"
 }
 
+# Pull and apply every gog repository, and push where this host has write access.
 gogstart() {
-    local r rev ok failed=0
+    local r rev ahead ok failed=0 access
+    # Fail instead of asking for a username when a remote denies access.
+    local -x GIT_TERMINAL_PROMPT=0
     for r in $(gog repository ls); do
         ok=1
+        # Without a GitHub SSH key, read over HTTPS, which public repositories allow.
+        access=()
+        if ! gog -r "${r}" git ls-remote origin HEAD >/dev/null 2>&1; then
+            access=(-c 'url.https://github.com/.insteadOf=git@github.com:')
+        fi
         # Apply even when the pull fails: an unreachable or unauthenticated
         # remote shouldn't leave the repo's symlinks unapplied.
-        gog -r "${r}" git start >/dev/null || { echo "Failed to update: ${r}" >&2; ok=0; }
+        # shellcheck disable=SC2016 # git's shell expands the alias, not this one.
+        gog -r "${r}" git "${access[@]}" \
+            -c 'alias.gogpull=!git pull -q --rebase --autostash && git switch -q $(git dbr)' \
+            gogpull >/dev/null || { echo "Failed to update: ${r}" >&2; ok=0; }
         gog -r "${r}" apply || { echo "Failed to apply: ${r}" >&2; ok=0; }
         if (( ok )); then
             # `gog git` prints a "Repository:" header on stdout, so take the last line.
             rev=$(gog -r "${r}" git rev-parse --short HEAD | tail -n 1)
             echo "Up-to-date: ${rev}"
+            # A host without write access keeps its commits, rebased, and still succeeds.
+            ahead=$(gog -r "${r}" git rev-list --count '@{upstream}..HEAD' 2>/dev/null | tail -n 1)
+            if [[ ${ahead} != 0 ]] && ! gog -r "${r}" git push -q >/dev/null; then
+                echo "Not pushed: ${r} (${ahead} local commits)" >&2
+            fi
         else
             failed=1
         fi
