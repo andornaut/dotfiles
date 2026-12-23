@@ -77,3 +77,10 @@ jobs:
           # the `globs` in .markdownlint-cli2.yaml. Empty leaves the config file
           # deciding, so this gate and a local `markdownlint-cli2` read one list.
           globs: ""
+
+      # Prettier is pinned in tests/container/package.json, which Dependabot
+      # bumps through the npm ecosystem.
+      - name: Check formatting with Prettier
+        run: |
+          npm ci --prefix tests/container --ignore-scripts --no-audit --no-fund
+          tests/container/node_modules/.bin/prettier --check .
