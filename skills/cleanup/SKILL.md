@@ -1,6 +1,6 @@
 ---
 name: cleanup
-description: Retire confirmed dead ends and spent temporary resources during authorized work, and find tasks running over 2 hours that may be stalled or broken. Use also for scoped cleanup and read-only audits of repository leftovers and agent-owned resources.
+description: Retire confirmed dead ends and spent temporary resources during authorized work, including orphaned, spent, hung or stalled processes, containers and MCP servers. Use also for scoped cleanup and read-only audits of repository leftovers and agent-owned resources.
 ---
 
 # Cleanup
@@ -17,13 +17,20 @@ Remove abandoned branches, worktrees and drafts, along with spent temporary test
 
 Preserve active work, unresolved decisions and holds, authoritative records, runtime and recovery data, and resources a named consumer still needs. In a mixed checkout, remove only the verified obsolete items. If an item's ownership or use remains unclear, leave it with the specific open question and continue independent cleanup.
 
-## Check long-running tasks
+## Check processes, containers and MCP servers
 
-A task that has been running for more than 2 hours is long-running. Find every long-running task in scope: background shells and commands, containers, workers and subagents, test and build runs, and CI or deployment watches. Skip services that run by design, such as delivery runners, MCP servers and live sessions.
+Every cleanup covers system resources as well as files. List background shells and commands, processes, containers and their volumes, networks and images, MCP servers, workers and subagents, test and build runs, and CI or deployment watches. Include those left by earlier sessions, matching each to its owner by parent process, working directory, labels and mounts.
 
-For each one, decide whether it is still making progress. Compare its output, log size or CPU time between two checks a few minutes apart, and look for errors, crash loops, waits on a prompt or lock, and work it reports as done. A task is stalled when its output and CPU time stay unchanged across those checks. It is broken when it is failing, looping or waiting on something that will not arrive.
+Stop and remove what is no longer necessary:
 
-Stop your own stalled or broken tasks after saving their logs to your scratch, and record the cause. For another owner's task, send the owner its ID, runtime, evidence and the log location, and leave it running unless an existing release covers it. Report each long-running task that is still progressing, with its expected finish if known.
+- Orphaned: the session, job or process that launched it has exited and nothing else uses it. This includes MCP servers and their containers. No owner release is needed.
+- Spent: its work is done, such as a finished test container, a watch on a closed run or a server started for one check.
+- Hung, stalled or broken: a task running for more than 2 hours, or visibly failing, whose output and CPU time stay unchanged across two checks a few minutes apart, that crash loops, or that waits on a prompt, lock or event that will not arrive. An idle server waiting for requests is not stalled.
+- Duplicate: a second copy serving the same owner where only one is connected.
+
+Keep services that have a current consumer or run by design, such as delivery runners, live sessions and their connected MCP servers. Age or idleness alone gives no clearance.
+
+Act directly on your own resources and on orphans. For a live owner's resource, send the owner its ID, runtime and evidence, and leave it running unless an existing release covers it. Save the logs of a stalled or broken task to your scratch and record the cause before stopping it. Report what you stopped, what still runs and why, with the expected finish of work in progress.
 
 ## Verify and remove
 
