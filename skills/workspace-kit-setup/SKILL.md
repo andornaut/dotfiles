@@ -13,7 +13,17 @@ to look, ask little, run them and explain the result in plain words.
 - **Session**: one agent of a crew, in its own tmux window.
 - **Workspace root**: the repository that holds the configuration of all its apps.
 
-Use a question tool if you have one. In a subagent, return the questions to the parent agent instead.
+Ask each question, also for the confirmation, with a call of your harness's question tool. A question
+written in a reply does not open one:
+
+- Claude Code: `AskUserQuestion`
+- Codex: `request_user_input`
+- Mistral Vibe: `ask_user_question`
+- Pi Roam: in `codemode`, run `await tools.pi__things__workspace__ask({ question, choices, why })` once
+  for each question, with 2 to 10 choices. It returns a receipt. The answer arrives later as a message:
+  wait for it.
+
+Ask in the reply only if none is available. In a subagent, return the questions to the parent agent instead.
 
 ## 1. Look
 
