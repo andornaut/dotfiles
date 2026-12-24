@@ -1,6 +1,6 @@
 ---
 name: improve-all
-description: Run the full improvement pass over a software project or its current changes. Reviews it from a user's and a developer's perspective (first run, command surface, failure paths, safety, operation), then runs improve-structure, improve-code, improve-tests, improve-comments and improve-docs over the same scope, applies the non-controversial fixes, and returns every other recommendation as a decision for the user. Invoke only when the user prompts with exactly "improve all" or explicitly asks for every improvement at once. Not for a bare "improve" or "improvements", or a general request to improve something: ask which area they mean and use that improve-* skill alone.
+description: Run the full improvement pass over a software project or its current changes. Reviews it from a user's and a developer's perspective (first run, command surface, failure paths, safety, operation), then runs improve-structure, improve-code, improve-tests, improve-comments and improve-docs over the same scope, applies the non-controversial fixes, and returns every other recommendation as a decision for the user. Invoke only when the user prompts with exactly "improve all" or explicitly asks for every improvement at once. Not for a bare "improve" or "improvements", or a general request to improve something; ask which area they mean and use that improve-* skill alone.
 argument-hint: "[changes | project | PATH...]"
 ---
 
