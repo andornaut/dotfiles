@@ -1,6 +1,6 @@
 ---
 name: prompt
-description: Apply the uncontroversial findings from a code review, audit, or list of recommendations, and put every remaining decision to the user as a prompt. Invoke whenever the user prompts with exactly "prompt", or asks to fix the non-controversial issues and be asked about the rest.
+description: Apply the uncontroversial findings from a code review, audit, or list of recommendations, and ask the user every remaining decision with the harness's question tool (ask, prompt or modal). Invoke whenever the user prompts with exactly "prompt", or asks to fix the non-controversial issues and be asked about the rest.
 ---
 
 # Prompt
@@ -21,6 +21,14 @@ arguments do not apply.
 - **Split** by independent finding. Give each sub-agent the full text of its findings, which
   it cannot see in the conversation. The main agent may apply a few mechanical edits itself.
 - **Reject** a finding that the evidence shows is wrong.
+
+## Ask
+
+Ask every remaining decision with a tool call: `AskUserQuestion` (Claude Code),
+`request_user_input` (Codex), `ask_user_question` (Mistral Vibe) or, in Pi Roam's `codemode`,
+`await tools.pi__things__workspace__ask({ question, choices, why })`. Listing the decisions in
+the reply does not ask them. [Asking the user](../improve-all/run.md#asking-the-user) has the
+rest.
 
 ## Report
 

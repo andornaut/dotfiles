@@ -72,8 +72,33 @@ A scope the user names always wins over Git status. Plain words count as the arg
 5. **Check the combined result.** The main agent reviews the full diff against the starting
    state, including untracked files, and runs the project's checks. Never stage or commit
    as part of a skill, and leave unrelated work alone.
-6. **Ask.** The main agent merges duplicate decisions and puts each to the user with the
-   structured question tool, recommendation first, or in text if there is none. A sub-agent
-   applies the chosen options, and the main agent repeats the checks.
+6. **Ask.** The main agent merges duplicate decisions and asks the user each one, as
+   [Asking the user](#asking-the-user) says. A sub-agent applies the chosen options, and the
+   main agent repeats the checks.
 7. **Report** the scope, changes or findings, checks run, and anything unresolved or not
    verified, plus what the skill's own Report section asks for.
+
+## Asking the user
+
+A decision is asked with a tool call, which opens a question (ask, prompt or modal) that the
+user answers. A question written in a reply does not count. Call the tool of your harness:
+
+| Harness      | Question tool                                     |
+| ------------ | ------------------------------------------------- |
+| Claude Code  | `AskUserQuestion`                                 |
+| Codex        | `request_user_input`                              |
+| Mistral Vibe | `ask_user_question`                               |
+| Pi Roam      | `pi__things__workspace__ask`, called in code mode |
+
+In Pi Roam the tool is not in the top-level tool list. Run this in `codemode`, one call per
+decision, with 2 to 10 choices:
+
+```js
+await tools.pi__things__workspace__ask({ question, choices, why });
+```
+
+It returns a receipt at once, and the answer arrives later as a message. The receipt is not an
+answer: wait for the answer before acting on the decision.
+
+Give two to four options with the recommendation first. Only when no question tool is available,
+end the reply with the question under **Decision required**.
