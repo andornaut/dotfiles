@@ -5,5 +5,5 @@ description: Set up a workspace with Workspace Kit, or add to one. Use when the 
 
 # Set up a workspace
 
-Read https://raw.githubusercontent.com/andornaut/workspace-kit/main/skills/workspace-kit-setup/SKILL.md
+Read <https://raw.githubusercontent.com/andornaut/workspace-kit/main/skills/workspace-kit-setup/SKILL.md>
 in full and follow it. If it cannot be read, say so and stop.
