@@ -15,13 +15,13 @@ The scope is the project of the working directory, or the one the user names.
 Use the sources that exist and skip the rest. The project's `AGENTS.md` gives the exact
 commands of its kits.
 
-| Question | Source |
-| --- | --- |
-| What is live? | Delivery Kit `status APP`: last push, CI, deployment, next delivery. Without it, the last successful deployment or release (`gh run list`, `gh release list`), or the published version |
-| What ships next? | Commits on the default branch that are not in the live version: `git log --oneline LIVE..main`, after `git fetch` |
-| What is being built or tested? | This conversation, the session's subagents and background tasks, `git worktree list`, and branches with commits that are not on the default branch |
-| What is planned? | Coordination Kit `work list`, else the project's roadmap or open issues |
-| What waits for the user? | Questions in this conversation without an answer, and Coordination Kit `status` |
+| Question                       | Source                                                                                                                                                                                  |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| What is live?                  | Delivery Kit `status APP`: last push, CI, deployment, next delivery. Without it, the last successful deployment or release (`gh run list`, `gh release list`), or the published version |
+| What ships next?               | Commits on the default branch that are not in the live version: `git log --oneline LIVE..main`, after `git fetch`                                                                       |
+| What is being built or tested? | This conversation, the session's subagents and background tasks, `git worktree list`, and branches with commits that are not on the default branch                                      |
+| What is planned?               | Coordination Kit `work list`, else the project's roadmap or open issues                                                                                                                 |
+| What waits for the user?       | Questions in this conversation without an answer, and Coordination Kit `status`                                                                                                         |
 
 - Read each state now. An earlier message in the conversation says what was true then.
 - A branch or worktree proves only that work exists. Name its state from its latest report or
@@ -33,12 +33,12 @@ commands of its kits.
 
 One table, in this order of states: waiting for you, live, ships next, in progress, planned.
 
-| Work | State | Next step |
-| --- | --- | --- |
-| New boss weapons | Waiting for you | Choose the fire rate |
-| Longer second quest | Live since 5:00 PM | |
-| Faster map | Ships next | Leaves at 7:00 PM |
-| Boss escorts | In progress | Test fights, then the full check |
+| Work                | State              | Next step                        |
+| ------------------- | ------------------ | -------------------------------- |
+| New boss weapons    | Waiting for you    | Choose the fire rate             |
+| Longer second quest | Live since 5:00 PM |                                  |
+| Faster map          | Ships next         | Leaves at 7:00 PM                |
+| Boss escorts        | In progress        | Test fights, then the full check |
 
 - **Work:** what the user gets, in plain words. No commit hash, branch, worktree or agent name.
 - **State:** one of the five states, with a time if a source gives it.
