@@ -1,6 +1,6 @@
 ---
 name: workspace-kit-setup
-description: Set up a workspace with Workspace Kit, or add to one. Use when the user wants agents such as Claude Code, Codex, Vibe or Pi to work on one or more projects in tmux sessions, wants to start a new project that way, or wants to add a project, a role or a harness to an existing workspace. Not for daily use, which `workspace-kit help` covers.
+description: Set up a workspace with Workspace Kit, or add to one. Use when the user wants agents such as Claude Code, Codex, Vibe or Pi to work on one or more projects in tmux sessions, wants to start a new project that way, or wants to add a project, a role or a harness to an existing workspace or upgrade its kits. Not for daily use, which `workspace-kit help` covers.
 ---
 
 # Set up a workspace
@@ -33,9 +33,10 @@ Find out yourself what the machine can tell. Change nothing yet.
   this system and stop until it is there.
 - Harnesses on `PATH`: `claude`, `codex`, `vibe`, `pi` and `pi-roam`.
 - An existing workspace: a `coordination-kit.json` and a `workspace-kit.json` in the working directory or
-  a folder beside it. If there is one, run `npx --no-install workspace-kit check` and `status` in it, and
-  use it unless the user wants another.
+  a folder beside it. If there is one, run `npx --no-install workspace-kit check --root .` and
+  `npx --no-install workspace-kit status --root .` in it, and use it unless the user wants another.
   If `status` lists a session as `blocked`, settle that with the user before you add anything.
+  To upgrade its kits, go to [Upgrade](#upgrade).
 - Projects: the working directory, the Git repositories beside it, and what the user named.
 
 If the user has one project and wants no tmux sessions, use only
@@ -45,12 +46,12 @@ If the user has one project and wants no tmux sessions, use only
 
 Ask only what is still open, at most four questions at once, each with a recommended answer:
 
-| Question                                                                   | Recommend                                                                     |
-| -------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| Which projects? Existing folders, or a new one and its name                | The project in the working directory                                          |
-| One agent for each project, or several roles? Which ones?                  | One agent. Roles suit work that differs in kind, such as `build` and `review` |
-| Which harness?                                                             | The one that you run in                                                       |
-| Which mode? `auto` asks the user before risky actions. `bypass` never asks | `auto`                                                                        |
+| Question                                                                              | Recommend                                                                     |
+| ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Which projects? Existing folders, or a new one and its name                           | The project in the working directory                                          |
+| One agent for each project, or several roles? Which ones?                             | One agent. Roles suit work that differs in kind, such as `build` and `review` |
+| Which harness?                                                                        | The one that you run in                                                       |
+| Which permission mode? `auto` asks the user before risky actions. `bypass` never asks | `auto`                                                                        |
 
 In an existing workspace, ask only about what is added.
 
@@ -59,9 +60,9 @@ them, such as `games-workspace`. If the user expects more projects later, recomm
 
 ## 3. Confirm
 
-Show one short summary: the root, each project with its roles, the harness and mode, new folders and
-repositories, and that you commit the files that the setup writes. Wait for the user's yes. It covers steps
-4 and 5, but not folder trust or a remote repository.
+Show one short summary: the root, each project with its roles, the harness and permission mode, new
+folders and repositories, and that you commit the files that the setup writes. Wait for the user's yes. It
+covers steps 4 and 5, but not folder trust or a remote repository.
 
 ## 4. Set up
 
@@ -71,12 +72,16 @@ repositories, and that you commit the files that the setup writes. Wait for the 
 
    ```sh
    npx --yes --legacy-peer-deps \
-     https://github.com/andornaut/workspace-kit/releases/download/v11.0.0/workspace-kit-11.0.0.tgz \
+     https://github.com/andornaut/workspace-kit/releases/download/v12.0.0/workspace-kit-12.0.0.tgz \
      init --app ../ada --app ../archie
    ```
 
-   For a project with several roles, run it once for that project alone, with each role as `--crew`. The
-   first is the default, which gets the messages that name only the project:
+   In a workspace that already has the kits, use `npx --no-install workspace-kit init` with the same options
+   instead. The command with the URL also upgrades older kits, and refuses that while sessions run.
+
+   Leave a project with several roles out of that command. Run `init` once for it alone, with each role as
+   `--crew`. If the kits are not installed in the root yet, use the `npx` command with the URL above. The
+   first role is the default, which gets the messages that name only the project:
 
    ```sh
    npx --no-install workspace-kit init --app ../ada --crew build --crew review
@@ -96,8 +101,8 @@ repositories, and that you commit the files that the setup writes. Wait for the 
 Never write `coordination-kit.json` or a kit's files by hand when a command does it.
 
 `remote-missing` is no obstacle: sessions start without a Git remote, which only publishing needs. Offer to
-create one, and do so only if the user agrees and says whether it is private. Fix any other problem before
-you go on. Its message names the fix.
+create one, and do so only if the user agrees and says whether it is private. For `branch-unresolved`, run
+the command that the message names. Fix any other problem before you go on. Its message names the fix.
 
 ## 5. Start
 
@@ -110,7 +115,8 @@ you go on. Its message names the fix.
 3. On `directory-not-trusted`, ask the user whether they trust the listed folders with any skills and
    plugins in them. Only if they agree, run the command that the message prints. Never answer a trust
    prompt in a pane yourself.
-4. Run `npx --no-install workspace-kit status` and `check` in the root, and report any problem as it is.
+4. In the root, run `npx --no-install workspace-kit status --root .` and
+   `npx --no-install workspace-kit check --root .`, and report any problem as it is.
 
 ## 6. Hand over
 
@@ -128,6 +134,31 @@ Tell the user, with the real names:
 | `npx --no-install workspace-kit start`      | Bring every session back, such as after a reboot |
 | `npx --no-install workspace-kit stop --all` | Stop everything; conversations are kept          |
 
-Add that this skill also adds a project, a role or a harness later. Offer
+Add that this skill also adds a project, a role or a harness later, and upgrades the kits. Offer
 [Delivery Kit](https://github.com/andornaut/delivery-kit#readme) only if the user asked for scheduled or
 checked delivery.
+
+## Upgrade
+
+For newer kits in an existing workspace:
+
+1. Read the notes of each
+   [release](https://github.com/andornaut/workspace-kit/releases) after the installed one, and tell the user
+   which configuration changes they need.
+2. The upgrade ends every running session, also yours if it belongs to this workspace. In that case, give the
+   user the commands below to run in a terminal instead. Otherwise ask for the user's yes.
+3. In the root, stop the workspace, run the `init` of the new release, and start again:
+
+   ```sh
+   npx --no-install workspace-kit stop --all --root .
+   npx --yes --legacy-peer-deps \
+     https://github.com/andornaut/workspace-kit/releases/download/v12.0.0/workspace-kit-12.0.0.tgz \
+     init --root .
+   npx --no-install workspace-kit start --root .
+   ```
+
+   Make the configuration changes of the release notes after `init` and before `start`, because the
+   installed release has to read the configuration until `init` replaces it. `init` changes no settings and leaves
+   Delivery Kit alone, so it fails when the release needs a newer one. If it refuses or fails, report the reason as it is.
+
+4. Commit the files under "Changed files", and check as in the last step of [Start](#5-start).
