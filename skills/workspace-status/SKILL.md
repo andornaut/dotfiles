@@ -1,9 +1,9 @@
 ---
-name: work-status
-description: Report the status of the current project's work as one table, covering what is live, what ships next, what is being built or tested, what is planned, and what waits for the user's decision. Invoke whenever the user types "work status", "app status" or "/work-status", or asks what is live, what is in progress, what comes next or where things stand. Not for a list of this session's subagents; use subagent-status.
+name: workspace-status
+description: Report the status of the current project's work as one table, covering what is live, what ships next, what is being built or tested, what is planned, and what waits for the user's decision. Invoke whenever the user types "workspace status", "app status" or "/workspace-status", or asks what is live, what is in progress, what comes next or where things stand. Not for a list of this session's subagents; use subagent-status.
 ---
 
-# work-status - Status table of a project's work
+# workspace-status - Status table of a project's work
 
 Report only. Do not start, stop, message, merge, push or deploy anything, and do not take
 messages: read an inbox only in a mode that leaves them unread.
