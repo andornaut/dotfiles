@@ -71,7 +71,7 @@ repositories, and that you commit the files that the setup writes. Wait for the 
 
    ```sh
    npx --yes --legacy-peer-deps \
-     https://github.com/andornaut/workspace-kit/releases/download/v10.4.0/workspace-kit-10.4.0.tgz \
+     https://github.com/andornaut/workspace-kit/releases/download/v11.0.0/workspace-kit-11.0.0.tgz \
      init --app ../ada --app ../archie
    ```
 
@@ -88,7 +88,7 @@ repositories, and that you commit the files that the setup writes. Wait for the 
 3. Write the instructions of each new crew in the file that `init` lists, `docs/crews/CREW.md` of the
    project: what the crew does, what it leaves to others, and to whom it hands its work. Five to ten lines,
    from what the user told you.
-4. For `bypass`, add it to `workspace-kit.json`, for example `"harnesses": { "claude": { "mode": "bypass" } }`.
+4. For `bypass`, add `"mode": "bypass"` to `workspace-kit.json`. It applies to Claude, Codex and Vibe.
    Pi and Pi Roam always run without prompts.
 5. Commit the files under "Changed files" and your edits, each in its own repository. Commit nothing else,
    and do not push.
@@ -101,18 +101,23 @@ you go on. Its message names the fix.
 
 ## 5. Start
 
-1. Run the `start` command that `init` printed under "Next" for the chosen harness.
-2. On `directory-not-trusted`, ask the user whether they trust the listed folders with any skills and
+1. Vibe and Pi Roam need a setup of their own first. For Vibe, add its
+   [identity hooks](https://github.com/andornaut/workspace-kit/blob/main/docs/guides/operations.md#configure-vibes-identity-hooks)
+   to the user's `hooks.toml`, once the user agrees. For Pi Roam, follow
+   [its setup](https://github.com/andornaut/workspace-kit/blob/main/docs/guides/operations.md#set-up-pi-roam).
+   The user signs in to the model provider on its page.
+2. Run the `start` command that `init` printed under "Next" for the chosen harness.
+3. On `directory-not-trusted`, ask the user whether they trust the listed folders with any skills and
    plugins in them. Only if they agree, run the command that the message prints. Never answer a trust
    prompt in a pane yourself.
-3. Run `npx --no-install workspace-kit status` and `check` in the root, and report any problem as it is.
+4. Run `npx --no-install workspace-kit status` and `check` in the root, and report any problem as it is.
 
 ## 6. Hand over
 
 Tell the user, with the real names:
 
-- how to open the sessions: `tmux attach -t claude-ROOTNAME`, or `tmux switch-client -t claude-ROOTNAME`
-  inside tmux; `Ctrl-b n` goes to the next window;
+- how to open the sessions, with the commands that `start` printed under "Next"; `Ctrl-b n` goes to the
+  next window. Pi Roam sessions are on its page instead;
 - that they now work in those sessions, and can simply tell an agent what they want, also to pass
   something on to another crew;
 - these commands, run in the root:
