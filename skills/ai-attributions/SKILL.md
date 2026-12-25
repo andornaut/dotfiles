@@ -43,8 +43,8 @@ ai-attributions restore <timestamp>     # put one saved run back
    `<hash>^`. Confirm it with `git log`.
 3. `ai-attributions apply --base <that parent> --current-branch`. Drop
    `--current-branch` only when other local branches or tags need the same rewrite.
-   `apply` refuses to run while tracked files have uncommitted changes, so commit or
-   stash first.
+   `apply` refuses to run while tracked files have uncommitted changes, so commit your
+   own changes first, and stop if others are present.
 4. Verify: `git log --format='%h %an <%ae> | %cn <%ce> | %s'` over the rewritten range,
    and re-run `scan` to confirm it comes back clean.
 5. Publish per **Publishing** below.
@@ -62,31 +62,7 @@ keep their message, identity, hash and signature.
 
 ## Asking the user
 
-A decision is asked with a tool call, which opens a question (ask, prompt or modal) that the
-user answers. A question written in a reply does not count. Call the tool of your harness:
-
-| Harness      | Question tool                                     |
-| ------------ | ------------------------------------------------- |
-| Claude Code  | `AskUserQuestion`                                 |
-| Codex        | `request_user_input`                              |
-| Mistral Vibe | `ask_user_question`                               |
-| Pi Roam      | `pi__things__workspace__ask`, called in code mode |
-
-In Pi Roam the tool is not in the top-level tool list. Run this in `codemode`, one call per
-decision, with 2 to 10 choices:
-
-```js
-await tools.pi__things__workspace__ask({ question, choices, why });
-```
-
-It returns a receipt at once, and the answer arrives later as a message. The receipt is not an
-answer: wait for the answer before acting on the decision.
-
-Give two to four options with the recommendation first. Only when no question tool is available,
-end the reply with the question under **Decision required**.
-
-In a subagent, never ask the user. Finish independent work, then return each question to the
-parent agent with your recommendation and options, and tell it to ask the user with its question tool.
+Ask as `~/.agents/skills/asking-the-user.md` says. Read it before the first question.
 
 ## Publishing
 
