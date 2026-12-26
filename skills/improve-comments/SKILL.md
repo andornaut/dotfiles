@@ -1,6 +1,6 @@
 ---
 name: improve-comments
-description: Clean up source code comments. Invoke whenever the user prompts with exactly "improve comments" or "code-comments", or asks to trim comment noise, clarify subtle constraints, or audit comment quality. Use for comment-focused requests, not general code reviews.
+description: Clean up source code comments. Invoke whenever the user prompts with exactly "improve comments" or "code-comments", or asks to trim comment noise, clarify subtle constraints, or audit comment quality. Not for general code reviews, nor for documentation files; use improve-docs.
 argument-hint: "[changes | project | PATH...]"
 ---
 

@@ -1,6 +1,6 @@
 ---
 name: improve-docs
-description: Audit and update documentation in a software repository so it is concise, accurate and well organized. Invoke whenever the user prompts with exactly "improve docs" or "docs", or asks to update, review, tidy, or fix the docs, README, AGENTS.md, or docs/ directory.
+description: Audit and update documentation in a software repository so it is concise, accurate and well organized. Invoke whenever the user prompts with exactly "improve docs" or "docs", or asks to update, review, tidy, or fix the docs, README, AGENTS.md, or docs/ directory. Not for comments in source code; use improve-comments.
 argument-hint: "[changes | project | PATH...]"
 ---
 
@@ -19,7 +19,8 @@ Read `~/.agents/skills/improve-all/run.md` first and follow it. If it is missing
 
 ## Constraints
 
-- **Never delete a link because its name did not resolve.** See step 2.
+- **Never delete a link because its name did not resolve.** Report it as unverified from
+  this host and leave it in place. Only a status code from a host that did resolve is evidence.
 - **Do not change code to match the docs** unless the user asks. When they disagree,
   verify the current contract before correcting the documentation.
 - **Edit agent instruction files only on an explicit request.**
@@ -29,12 +30,12 @@ Read `~/.agents/skills/improve-all/run.md` first and follow it. If it is missing
 
 ### Decide what to change
 
-| Change a sentence when                        | Leave it alone when                         |
-| --------------------------------------------- | ------------------------------------------- |
-| It states something false or stale            | It is accurate and clear                    |
-| It repeats what another sentence already said | You would simply have worded it differently |
-| It buries a list or table in a paragraph      | Its style is not to your taste              |
-| It is a war story, a history, or filler       | It is terse already                         |
+| Change a sentence when                         | Leave it alone when                         |
+| ---------------------------------------------- | ------------------------------------------- |
+| It states something false or stale             | It is accurate and clear                    |
+| It repeats what another sentence already said  | You would simply have worded it differently |
+| It buries a list or table in a paragraph       | Its style is not to your taste              |
+| It is a discovery narrative, history or filler | It is terse already                         |
 
 Prefer targeted edits to regenerating the file. Rewrite a whole section only
 when its structure is the problem, for example a wall of prose that has to
@@ -42,12 +43,11 @@ become a table.
 
 ### 1. Inventory
 
-Inventory the selected documentation sources, including nonignored untracked docs. Typical sources are README files, guides and references. Consult local instruction files for project conventions. Treat code comments as a separate scope unless the user includes them. Keep incident and release logs in their designated workflow.
+Inventory the selected documentation sources, including nonignored untracked docs. Typical sources are README files, guides and references. Consult local instruction files for project conventions. Leave code comments to `improve-comments` unless the user includes them. Keep incident and release logs in their designated workflow.
 
 ### 2. Verify every claim
 
-This is the bulk of the work. A tidy document that lies is worse than a messy one.
-Treat each factual statement as a claim to be traced to evidence.
+This is most of the work. Treat each factual statement as a claim to trace to evidence.
 
 | Claim                             | How to verify                                               |
 | --------------------------------- | ----------------------------------------------------------- |
@@ -58,46 +58,41 @@ Treat each factual statement as a claim to be traced to evidence.
 | Ordering ("step 3 does X")        | Read the orchestrating function top to bottom               |
 | Version numbers, minimum versions | Read the manifest or `__version__`; do not trust prose      |
 | Environment variables             | Search for the lookup with `rg`                             |
-| Behaviour claims                  | Run the application, ideally in a dry-run or read-only mode |
+| Behavior claims                   | Run the application, ideally in a dry-run or read-only mode |
 | External links                    | `curl -sS -o /dev/null -w '%{http_code}'`                   |
 
 Record what a claim resolved to before rewriting it. A statement that cannot be
 verified is either cut or marked as the uncertainty it is. Never invent a
 plausible default.
 
-**A link that fails to resolve is not a dead link.** Report it as unverified from this
-host and leave it in place. Only a status code from a host that did resolve is evidence.
-
 ### 3. Cut
 
 Keep active docs focused on the current product. Remove stale commands,
 version-specific transition tables, obsolete upgrade steps and historical
 explanations. Keep compatibility and recovery instructions when readers
-still need them for supported data or deployments. Keep incident history in
-the designated logs. Check links before removing a section and point active
+still need them for supported data or deployments. Check links before removing a section and point active
 references at the current procedure.
 
-| Cut                                                                 | Keep                                                                      |
-| ------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| Restatement of the preceding sentence                               | The one statement that carries the fact                                   |
-| A sentence that only announces the next section                     | Section headings                                                          |
-| History, migrations, "previously this used to"                      | The current behaviour                                                     |
-| War stories: how a bug was found, what went wrong, dates, incidents | The rule, and a one-line technical reason if the mechanism is not obvious |
-| Rationale for a decision nobody is questioning                      | Rationale for a constraint that looks wrong until explained               |
-| Marketing language, superlatives, "simply", "just", "powerful"      | Plain description                                                         |
-| Examples that repeat an earlier example's shape                     | The one clearest example                                                  |
-| Anything the code already states plainly                            | What the code cannot state: intent, constraints, gotchas                  |
+| Cut                                                                          | Keep                                                                      |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Restatement of the preceding sentence                                        | The one statement that carries the fact                                   |
+| A sentence that only announces the next section                              | Section headings                                                          |
+| History, migrations, "previously this used to"                               | The current behavior                                                      |
+| Discovery narratives: how a bug was found, what went wrong, dates, incidents | The rule, and a one-line technical reason if the mechanism is not obvious |
+| Rationale for a decision nobody is questioning                               | Rationale for a constraint that looks wrong until explained               |
+| Marketing language, superlatives, "simply", "just", "powerful"               | Plain description                                                         |
+| Examples that repeat an earlier example's shape                              | The one clearest example                                                  |
+| Anything the code already states plainly                                     | What the code cannot state: intent, constraints, gotchas                  |
 
 Prefer the precise technical term to a figurative stand-in. Write "the current
 working directory", not "where you are standing".
 
 ### 4. Reorganize
 
-- Group related statements under a heading. A document with no headings past
-  the title is a document nobody can scan.
+- Group related statements under a heading.
 - Convert any paragraph enumerating three or more things into a table or list.
 - Tables for anything with parallel structure: flags, statuses, file layouts,
-  comparisons, per-ecosystem behaviour.
+  comparisons, per-ecosystem behavior.
 - Lead each section with the fact, then the qualification. Not the reverse.
 - One concept per section. If a section needs "also" three times, split it.
 

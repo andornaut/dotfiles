@@ -1,6 +1,6 @@
 ---
 name: prompt
-description: Apply the uncontroversial findings from a code review, audit, or list of recommendations, and ask the user every remaining decision with the harness's question tool (ask, prompt or modal). Invoke whenever the user prompts with exactly "prompt", or asks to fix the non-controversial issues and be asked about the rest.
+description: Apply the uncontroversial findings from a code review, audit, or list of recommendations, and ask the user each decision that is theirs to make with the harness's question tool (ask, prompt or modal). Invoke whenever the user prompts with exactly "prompt", or asks to fix the non-controversial issues and be asked about the rest.
 ---
 
 # Prompt
