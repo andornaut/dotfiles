@@ -7,7 +7,8 @@ method, checks and report.
 ## Roles
 
 - **The main agent leads.** It sets the scope, tells the user, delegates, checks the
-  combined result and asks the user. It does not do the review or the edits itself.
+  combined result and asks the user. It does not do the
+  review itself, and edits only a few mechanical lines.
 - **Sub-agents do the work.** Each reviews its slice, applies the clear fixes and returns
   the rest. A sub-agent never prompts the user and never widens its slice.
 - An agent already running as a sub-agent when it loads a skill takes the sub-agent role.
@@ -64,41 +65,28 @@ A scope the user names always wins over Git status. Plain words count as the arg
    | It leaves public interfaces, schemas, config defaults, data formats, dependencies and deployment alone | It changes any of them                                      |
    | Its checks pass                                                                                        | Its checks fail                                             |
 
+   Settle a decision without the user when one option is clearly better and easy to reverse:
+   apply it if it is within the scope, or leave the code as it is if that is the
+   recommendation. Report each one with its reason. Ask only about a decision that
+   destroys data or uncommitted work, exposes sensitive data, breaks a public interface or
+   stored data format, changes a running service or publishes a package version, or whose
+   options are close and depend on the user's preference. Never ask again about something the
+   user approved or answered.
+
    To undo a failed fix, restore the content from just before it, never the last commit,
    so uncommitted work survives.
 
-4. **Return** what was applied, the checks run, what could not be verified, and each
-   decision with its evidence, a recommendation and two to four options.
+4. **Return** what was applied, the checks run, what could not be verified, the decisions
+   settled without the user, and each remaining decision with its evidence, a recommendation
+   and two to four options.
 5. **Check the combined result.** The main agent reviews the full diff against the starting
    state, including untracked files, and runs the project's checks. Never stage or commit
-   as part of a skill, and leave unrelated work alone.
-6. **Ask.** The main agent merges duplicate decisions and asks the user each one, as
-   [Asking the user](#asking-the-user) says. A sub-agent applies the chosen options, and the
+   during the run, and leave unrelated work alone. After it, commit and push as the user's
+   instructions say, without asking. Without such instructions, leave the changes uncommitted
+   and say so.
+6. **Ask.** The main agent merges duplicate decisions, settles those that step 3 does not
+   leave to the user, and asks the user each remaining one, as
+   `~/.agents/skills/asking-the-user.md` says. A sub-agent applies the chosen options, and the
    main agent repeats the checks.
-7. **Report** the scope, changes or findings, checks run, and anything unresolved or not
-   verified, plus what the skill's own Report section asks for.
-
-## Asking the user
-
-A decision is asked with a tool call, which opens a question (ask, prompt or modal) that the
-user answers. A question written in a reply does not count. Call the tool of your harness:
-
-| Harness      | Question tool                                     |
-| ------------ | ------------------------------------------------- |
-| Claude Code  | `AskUserQuestion`                                 |
-| Codex        | `request_user_input`                              |
-| Mistral Vibe | `ask_user_question`                               |
-| Pi Roam      | `pi__things__workspace__ask`, called in code mode |
-
-In Pi Roam the tool is not in the top-level tool list. Run this in `codemode`, one call per
-decision, with 2 to 10 choices:
-
-```js
-await tools.pi__things__workspace__ask({ question, choices, why });
-```
-
-It returns a receipt at once, and the answer arrives later as a message. The receipt is not an
-answer: wait for the answer before acting on the decision.
-
-Give two to four options with the recommendation first. Only when no question tool is available,
-end the reply with the question under **Decision required**.
+7. **Report** the scope, changes or findings, decisions settled without the user, checks run,
+   and anything unresolved or not verified, plus what the skill's own Report section asks for.

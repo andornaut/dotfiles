@@ -6,7 +6,7 @@ argument-hint: "[changes | project | PATH...]"
 
 # Improve tests
 
-Prune the suite and improve the tests that remain, apply the clear fixes and ask the user about the rest. Run every check in isolation.
+Prune the suite and improve the tests that remain, apply the clear fixes and settle or ask the rest as `run.md` says. Run every check in isolation.
 
 ## Run
 

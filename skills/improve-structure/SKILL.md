@@ -6,7 +6,7 @@ argument-hint: "[changes | project | PATH...]"
 
 # Improve structure
 
-Improve project layout, interfaces and boundaries while preserving behavior, apply the clear fixes and ask the user about the rest. Follow established language and ecosystem idioms. Leave the code inside a module to `improve-code` unless a structural change requires the edit.
+Improve project layout, interfaces and boundaries while preserving behavior, apply the clear fixes and settle or ask the rest as `run.md` says. Follow established language and ecosystem idioms. Leave the code inside a module to `improve-code` unless a structural change requires the edit.
 
 ## Run
 

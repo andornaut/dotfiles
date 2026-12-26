@@ -6,7 +6,7 @@ argument-hint: "[changes | project | PATH...]"
 
 # Improve docs
 
-Verify, trim and reorganize the written material maintained with the source checkout, apply the clear fixes and ask the user about the rest.
+Verify, trim and reorganize the written material maintained with the source checkout, apply the clear fixes and settle or ask the rest as `run.md` says.
 
 ## Run
 

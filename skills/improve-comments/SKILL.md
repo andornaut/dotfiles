@@ -6,7 +6,7 @@ argument-hint: "[changes | project | PATH...]"
 
 # Improve comments
 
-Correct, clarify and trim source comments, apply the clear fixes and ask the user about the rest.
+Correct, clarify and trim source comments, apply the clear fixes and settle or ask the rest as `run.md` says.
 
 ## Run
 

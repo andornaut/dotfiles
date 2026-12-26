@@ -6,7 +6,7 @@ argument-hint: "[changes | project | PATH...]"
 
 # Improve code
 
-Simplify the code inside modules while preserving behavior, apply the clear fixes and ask the user about the rest. Bring the user each trade-off that would buy a material simplification. Measure file and function length before and after.
+Simplify the code inside modules while preserving behavior, apply the clear fixes and settle or ask the rest as `run.md` says. Return each trade-off that would buy a material simplification. Measure file and function length before and after.
 
 ## Run
 
