@@ -15,14 +15,14 @@ Read `~/.agents/skills/improve-all/run.md` first and follow it. If it is missing
 Use the stages as a checklist. Choose their order and concurrency from dependencies and file
 overlap; neither serial nor parallel execution is required. Integrate only edits whose checks pass.
 
-| #   | Stage             | Works from                                           | Why here                                                                                      |
-| --- | ----------------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| 1   | Product           | `improve-product/SKILL.md`                           | Later stages should not improve what is about to be removed                                   |
-| 2   | Review            | Method in this file                                  | Its fixes change behavior that later stages must preserve                                     |
-| 3   | Structure         | `improve-structure/SKILL.md`                         | Moves files before anything edits inside them                                                 |
-| 4   | Code              | `improve-code/SKILL.md`                              | Needs the final module boundaries                                                             |
-| 5   | Tests             | `improve-tests/SKILL.md`                             | Tests the final code                                                                          |
-| 6   | Comments and docs | `improve-comments/SKILL.md`, `improve-docs/SKILL.md` | They describe the result. Comments cover source files and docs cover the rest                 |
+| #   | Stage             | Works from                                           | Why here                                                                      |
+| --- | ----------------- | ---------------------------------------------------- | ----------------------------------------------------------------------------- |
+| 1   | Product           | `improve-product/SKILL.md`                           | Later stages should not improve what is about to be removed                   |
+| 2   | Review            | Method in this file                                  | Its fixes change behavior that later stages must preserve                     |
+| 3   | Structure         | `improve-structure/SKILL.md`                         | Moves files before anything edits inside them                                 |
+| 4   | Code              | `improve-code/SKILL.md`                              | Needs the final module boundaries                                             |
+| 5   | Tests             | `improve-tests/SKILL.md`                             | Tests the final code                                                          |
+| 6   | Comments and docs | `improve-comments/SKILL.md`, `improve-docs/SKILL.md` | They describe the result. Comments cover source files and docs cover the rest |
 
 - **Scope:** the main agent resolves the scope once and names the stages in its one line to the
   user. Every stage gets that scope as explicit paths, plus files an earlier stage created or
