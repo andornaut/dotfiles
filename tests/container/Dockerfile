@@ -1,4 +1,4 @@
-ARG NODE_IMAGE=node:24.24.0
+ARG NODE_IMAGE=node:26.15.1
 ARG SHELLCHECK_IMAGE=koalaman/shellcheck:v0.12.0
 
 FROM ${SHELLCHECK_IMAGE} AS shellcheck
