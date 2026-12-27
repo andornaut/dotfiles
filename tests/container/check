@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Select the same files as the former action, then check each one independently.
+set -uo pipefail
+
+status=0
+shebang='^#! */[^ ]*/(env *)?[abk]*sh'
+excludes=(
+    '!' -path '*./.git/*'
+    '!' -path '*.go'
+    '!' -path '*/mvnw'
+    '!' -path '*./node_modules/*'
+    '!' -path '*/node_modules/*'
+    '!' -path 'node_modules'
+)
+names=(
+    '*.bash' '.bashrc' 'bashrc' '.bash_aliases' '.bash_completion'
+    '.bash_login' '.bash_logout' '.bash_profile' 'bash_profile' '*.ksh'
+    'suid_profile' '*.zsh' '.zlogin' 'zlogin' '.zlogout' 'zlogout'
+    '.zprofile' 'zprofile' '.zsenv' 'zsenv' '.zshrc' 'zshrc' '*.sh'
+    '.profile' 'profile' '*.shlib'
+)
+name_tests=()
+for name in "${names[@]}"; do
+    case "${name}" in
+        .profile) name_tests+=( -o -path '*/.profile' ) ;;
+        profile) name_tests+=( -o -path '*/profile' ) ;;
+        *) name_tests+=( -o -name "${name}" ) ;;
+    esac
+done
+
+files=()
+while IFS= read -r -d '' file; do
+    files+=("${file}")
+done < <(
+    find . "${excludes[@]}" -type f \( "${name_tests[@]:1}" \) -print0
+)
+
+while IFS= read -r -d '' file; do
+    if head -n 1 "${file}" | grep -Es "${shebang}" >/dev/null; then
+        files+=("${file}")
+    fi
+done < <(
+    find . "${excludes[@]}" -type f ! -name '*.*' -perm /111 -print0
+)
+
+for file in "${files[@]}"; do
+    /usr/local/bin/shellcheck --format=gcc -x -P SCRIPTDIR "${file}" || status=$?
+done
+exit "${status}"

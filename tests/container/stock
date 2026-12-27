@@ -1,0 +1,238 @@
+#!/usr/bin/env bash
+
+stock_remove_container() {
+    if [[ -s ${cidfile} ]]; then
+        docker rm --force -- "$(cat "${cidfile}")" >/dev/null 2>&1 || true
+        unlink "${cidfile}"
+    fi
+    _stock_close_output
+}
+
+# The container user needs write access to the output directory, whose mode is the caller's. Open
+# it only while a container runs.
+_stock_open_output() {
+    mkdir -p -- "$1"
+    stock_output_mode=$(stat -c %a -- "$1")
+    stock_output=$1
+    chmod 1777 -- "$1"
+}
+
+_stock_close_output() {
+    if [[ -n ${stock_output} ]]; then
+        chmod "${stock_output_mode}" -- "${stock_output}" || true
+        stock_output=
+    fi
+}
+
+# Stop the Docker client and its timer, which as background jobs ignore a terminal interrupt.
+_stock_stop_jobs() {
+    if (( ${#stock_jobs[@]} )); then
+        kill -KILL "${stock_jobs[@]}" 2>/dev/null || true
+        wait "${stock_jobs[@]}" 2>/dev/null || true
+        stock_jobs=()
+    fi
+}
+
+stock_cleanup() {
+    local status=$?
+    trap - EXIT INT TERM HUP
+    # A signal can arrive after a job starts and before stock_jobs records it.
+    mapfile -t stock_jobs < <(jobs -p)
+    _stock_stop_jobs
+    stock_remove_container
+    find "${scratch}" -depth -delete
+    exit "${status}"
+}
+
+stock_begin() {
+    checkout=$(realpath -e -- "$1")
+    scratch=$(mktemp -d "${TMPDIR:-/tmp}/project-check.XXXXXXXX")
+    stock_source=${scratch}/source
+    cidfile=${scratch}/container.id
+    git_metadata=(git --no-optional-locks -c core.fsmonitor=false -c core.hooksPath=/dev/null)
+    stock_jobs=()
+    stock_output=
+    trap stock_cleanup EXIT
+    trap 'exit 130' INT
+    trap 'exit 143' TERM
+    trap 'exit 129' HUP
+}
+
+stock_image() { printf -v "$1" '%s' "$2"; }
+stock_finish() { stock_remove_container; }
+
+stock_run() {
+    local image=$1
+    shift 2
+    stock_copy_source || return
+    # shellcheck disable=SC2016
+    _stock_container source "${image}" /bin/sh -ec 'cp -R -P /source/. /work/ >&2; exec "$@"' sh "$@"
+}
+
+stock_run_image() {
+    local image=$1
+    shift 2
+    _stock_container image "${image}" "$@"
+}
+
+stock_readonly() {
+    stock_copy_source || return
+    _stock_container readonly "$@"
+}
+
+_stock_memory() {
+    # Docker memory suffixes use powers of 1024. Pass only bounded, positive bytes to Docker.
+    LC_ALL=C awk -v value="${CHECK_MEMORY:-4g}" 'BEGIN {
+        if (!match(value, /^[+]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?/)) exit 1
+        amount = substr(value, 1, RLENGTH) + 0
+        unit = tolower(substr(value, RLENGTH + 1))
+        sub(/^ +/, "", unit)
+        if (unit !~ /^(b|[kmgtp](b|ib)?)?$/) exit 1
+        power = unit == "" ? 0 : index("bkmgtp", substr(unit, 1, 1)) - 1
+        bytes = amount * 1024 ^ power
+        if (!(bytes >= 1 && bytes <= 4294967296)) exit 1
+        printf "%.0f\n", int(bytes)
+    }' || { printf 'CHECK_MEMORY must be a positive Docker size at or below 4 GiB.\n' >&2; return 2; }
+}
+
+_stock_cpus() {
+    # Docker takes fractional CPUs.
+    local cpus=${CHECK_CPUS:-4}
+    if [[ ! ${cpus} =~ ^([0-3](\.[0-9]+)?|4(\.0+)?)$ || ${cpus} =~ ^0(\.0+)?$ ]]; then
+        printf 'CHECK_CPUS must be a decimal greater than zero and at most 4.\n' >&2
+        return 2
+    fi
+    printf '%s\n' "${cpus}"
+}
+
+_stock_timeout() {
+    local seconds=${CHECK_TIMEOUT_SECONDS:-900}
+    if [[ ! ${seconds} =~ ^[0-9]+(\.[0-9]+)?$ || ! ${seconds} =~ [1-9] ]]; then
+        printf 'CHECK_TIMEOUT_SECONDS must be a positive number of seconds.\n' >&2
+        return 2
+    fi
+    printf '%s\n' "${seconds}"
+}
+
+# Wait for the client by PID to preserve its status. Trapped INT, TERM and HUP
+# exit 130, 143 and 129; timer expiry returns 124. Cleanup removes the
+# container.
+_stock_container() {
+    local mode=$1 image=$2 entrypoint=$3 status cpus memory seconds network=${STOCK_NETWORK:-none}
+    local timer=${scratch}/timer expired=${scratch}/expired
+    local -a mounts=()
+    shift 3
+    cpus=$(_stock_cpus) || return
+    memory=$(_stock_memory) || return
+    seconds=$(_stock_timeout) || return
+    if [[ ${mode} == readonly ]]; then
+        network=none
+        mounts+=(--mount "type=bind,source=${stock_source},target=/work,readonly")
+    else
+        mounts+=(--tmpfs "/work:rw,exec,nosuid,size=${CHECK_WORK_SIZE:-2g},uid=19001,gid=19001,mode=1777")
+        if [[ ${mode} == source ]]; then mounts+=(--mount "type=bind,source=${stock_source},target=/source,readonly"); fi
+    fi
+    if [[ -n ${STOCK_OUTPUT_DIR:-} ]]; then
+        mounts+=(--mount "type=bind,source=${STOCK_OUTPUT_DIR},target=/outputs")
+    fi
+    stock_remove_container
+    if [[ -n ${STOCK_OUTPUT_DIR:-} ]]; then _stock_open_output "${STOCK_OUTPUT_DIR}"; fi
+    rm -f -- "${timer}" "${expired}"
+    mkfifo -- "${timer}"
+    docker run --rm \
+        --cidfile "${cidfile}" --user 19001:19001 --cpus "${cpus}" --memory "${memory}" \
+        --ulimit "nofile=${CHECK_NOFILE:-256}:${CHECK_NOFILE:-256}" --pids-limit 512 --read-only --cap-drop ALL --security-opt no-new-privileges \
+        --network "${network}" "${mounts[@]}" \
+        --tmpfs "/scratch:rw,exec,nosuid,size=${CHECK_SCRATCH_SIZE:-1g},mode=1777" \
+        --tmpfs "/tmp:rw,exec,nosuid,size=${CHECK_TMP_SIZE:-1g},mode=1777" \
+        --env HOME=/tmp --env TMPDIR=/scratch --workdir /work --entrypoint "${entrypoint}" "${image}" "$@" &
+    stock_jobs=("$!")
+    { read -r -t "${seconds}" <> "${timer}" || { : > "${expired}"; kill -KILL "${stock_jobs[0]}"; }; } 2>/dev/null &
+    stock_jobs+=("$!")
+    set +e
+    wait "${stock_jobs[0]}" 2>/dev/null
+    status=$?
+    set -e
+    if [[ -e ${expired} ]]; then status=124; fi
+    _stock_stop_jobs
+    stock_remove_container
+    return "${status}"
+}
+
+stock_copy_source() {
+    [[ ! -d ${stock_source} ]] || return 0
+    local path source target parent component
+    local -a components
+    mkdir "${stock_source}"
+    collect_source "${checkout}" '' > "${scratch}/source.list" || return
+    while IFS= read -r -d '' path; do
+        source=${checkout}/${path}
+        target=${stock_source}/${path}
+        parent=${stock_source}
+        IFS=/ read -r -a components <<< "${path}"
+        for component in "${components[@]:0:${#components[@]}-1}"; do
+            parent+=/${component}
+            if [[ -L ${parent} ]]; then printf 'Source has a symlink parent: %s\n' "${path}" >&2; return 2; fi
+        done
+        mkdir -p -- "$(dirname -- "${target}")" || return
+        if [[ -d ${source} && ! -L ${source} ]]; then
+            mkdir -- "${target}" || return
+        elif [[ -f ${source} || -L ${source} ]]; then
+            cp --no-dereference --preserve=mode,timestamps --no-preserve=ownership -T -- "${source}" "${target}" || return
+        else
+            printf 'Source input is not a regular file, directory or symlink: %s\n' "${path}" >&2
+            return 2
+        fi
+    done < "${scratch}/source.list"
+    find -P "${stock_source}" -type d -exec chmod a+rx {} +
+    find -P "${stock_source}" -type f -exec chmod a+r {} +
+}
+
+excluded() {
+    case "${1,,}" in
+        /*|..|../*|*/../*|*/..|.git|.git/*|*/.git|*/.git/*) return 0 ;;
+        agents.md|*/agents.md|claude.md|*/claude.md|claude.local.md|*/claude.local.md|gemini.md|*/gemini.md) return 0 ;;
+        .env|.env.*|*/.env|*/.env.*|*.env|.dev.vars|.dev.vars.*|*/.dev.vars|*/.dev.vars.*) return 0 ;;
+        .npmrc|*/.npmrc|.pypirc|*/.pypirc|.netrc|*/.netrc|.git-credentials|*/.git-credentials|.private/*|*/.private/*|.ssh/*|*/.ssh/*|.aws/*|*/.aws/*) return 0 ;;
+        credentials|credentials.*|*/credentials|*/credentials.*|*.pem|*.key|*.crt|*.cer|*.p12|*.pfx|*.age|*.gpg|*.sops.*) return 0 ;;
+    esac
+    return 1
+}
+contained() {
+    local path=$1 resolved relative
+    resolved=$(realpath -m -- "${checkout}/$(dirname -- "${path}")")
+    case "${resolved}" in
+        "${checkout}"|"${checkout}"/*) ;;
+        *) printf 'Source path escapes checkout: %s\n' "${path}" >&2; return 2 ;;
+    esac
+    if [[ ${resolved} == "${checkout}" ]]; then
+        relative=$(basename -- "${path}")
+    else
+        relative=${resolved#"${checkout}/"}
+        if excluded "${relative}" || excluded "${relative}/"; then
+            printf 'Source parent resolves to an excluded location: %s\n' "${path}" >&2
+            return 2
+        fi
+        relative+=/$(basename -- "${path}")
+    fi
+    if excluded "${relative}"; then printf 'Source path resolves to an excluded location: %s\n' "${path}" >&2; return 2; fi
+}
+collect_source() {
+    local root=$1 prefix=$2 path relative entries
+    entries=$(mktemp "${scratch}/git-files.XXXXXXXX")
+    "${git_metadata[@]}" -C "${root}" ls-files --cached --others --exclude-standard -z > "${entries}" || return
+    while IFS= read -r -d '' path; do
+        relative=${prefix}${path}
+        if excluded "${relative}"; then continue; fi
+        contained "${relative}" || return
+        if [[ -d ${root}/${path} && ! -L ${root}/${path} ]]; then
+            if [[ -e ${root}/${path}/.git ]]; then
+                collect_source "${root}/${path}" "${relative}/" || return
+            elif [[ $("${git_metadata[@]}" --literal-pathspecs -C "${root}" ls-files --format='%(objectmode)' -- "${path}") == 160000 ]]; then
+                printf '%s\0' "${relative}"
+            fi
+        elif [[ -e ${root}/${path} || -L ${root}/${path} ]]; then
+            printf '%s\0' "${relative}"
+        fi
+    done < "${entries}"
+}

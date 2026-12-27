@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+checkout=$(CDPATH='' cd -- "$(dirname -- "$0")/../.." && pwd)
+# shellcheck source=tests/container/stock
+source "${checkout}/tests/container/stock"
+
+action=${1:-check}
+case "${action}" in
+    check|lint) ;;
+    *) printf 'Unknown check: %s\n' "${action}" >&2; exit 2 ;;
+esac
+
+stock_begin "${checkout}"
+# Keep managed files and dependency trees out of the image build context.
+mkdir "${scratch}/image"
+cp "${checkout}/tests/container/Dockerfile" "${scratch}/image/Dockerfile"
+docker build --quiet --tag "${CHECK_IMAGE}" \
+    --build-arg "NODE_IMAGE=${NODE_IMAGE}" \
+    --build-arg "SHELLCHECK_IMAGE=${SHELLCHECK_IMAGE}" \
+    --iidfile "${scratch}/image.id" \
+    "${scratch}/image" >/dev/null
+image=$(<"${scratch}/image.id")
+
+stock_readonly "${image}" /bin/bash tests/container/check
+STOCK_NETWORK=bridge stock_run "${image}" -- /bin/sh tests/container/markdown
+stock_finish
