@@ -12,8 +12,8 @@ Simplify the product, review how the project fails, guards against harm and oper
 
 Read `~/.agents/skills/improve-all/run.md` first and follow it. If it is missing, say so and stop.
 
-Run the stages in order. Each starts once the preceding stage's edits pass the project's checks
-(step 5 of `run.md`), so no two stages edit the same files at once.
+Use the stages as a checklist. Choose their order and concurrency from dependencies and file
+overlap; neither serial nor parallel execution is required. Integrate only edits whose checks pass.
 
 | #   | Stage             | Works from                                           | Why here                                                                                      |
 | --- | ----------------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------------- |
@@ -22,7 +22,7 @@ Run the stages in order. Each starts once the preceding stage's edits pass the p
 | 3   | Structure         | `improve-structure/SKILL.md`                         | Moves files before anything edits inside them                                                 |
 | 4   | Code              | `improve-code/SKILL.md`                              | Needs the final module boundaries                                                             |
 | 5   | Tests             | `improve-tests/SKILL.md`                             | Tests the final code                                                                          |
-| 6   | Comments and docs | `improve-comments/SKILL.md`, `improve-docs/SKILL.md` | They describe the result. Run them in parallel, comments on source files and docs on the rest |
+| 6   | Comments and docs | `improve-comments/SKILL.md`, `improve-docs/SKILL.md` | They describe the result. Comments cover source files and docs cover the rest                 |
 
 - **Scope:** the main agent resolves the scope once and names the stages in its one line to the
   user. Every stage gets that scope as explicit paths, plus files an earlier stage created or
@@ -43,9 +43,9 @@ Run the stages in order. Each starts once the preceding stage's edits pass the p
   Ask earlier only for a decision that a later stage cannot start without, before that stage.
   The product decisions left to the user are asked at the end of stage 1, and the approved changes applied
   before stage 2, so they need no repeat.
-- **After the answers.** Apply the chosen options. Then repeat once, in order, the stages that
-  follow the stage each answer belongs to, limited to the files the answers changed, and apply
-  the clear fixes. Report a new decision from that repeat as open. Do not repeat again.
+- **After the answers.** Apply the chosen options. Then repeat once the stages affected by each
+  answer, limited to the files the answers changed, and apply the clear fixes. Report a new
+  decision from that repeat as open. Do not repeat again.
 
 ## Method
 
