@@ -30,7 +30,9 @@ alias piyolo='ai -h pi -y'
 alias vibeyolo='ai -h vibe -y'
 # API key variants. Non-interactive, as scheduled jobs and other aliases expect.
 alias claudeyoloapi='claudeyolo -a -p'
-alias codexyoloapi='codexyolo -a exec'
+# OpenAI refuses Codex for an organization with the monthly API credits benefit,
+# so this runs pi with the OpenAI key.
+alias codexyoloapi='piyolo -a -p'
 alias vibeyoloapi='vibeyolo -a -p'
 alias commit='claudeyoloapi "Run \`git start\` to pull changes, Git add and commit with a good but succint message, then Git push. Never force push. Never delete files."'
 alias gogclaude='gogstart && claudeyoloapi gog'
