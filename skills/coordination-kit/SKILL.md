@@ -16,7 +16,8 @@ in full and follow it. If it cannot be read, say so and stop.
 ## Find the workspace
 
 A workspace is a folder with a `coordination-kit.json`, which lists its projects. In a workspace or the checkout of one of its
-projects, the commands find it. From elsewhere, name the folder with `--root PATH`. To find all of them:
+projects, the commands find it. From elsewhere, a command that names a project finds its workspace; for the others, name
+the folder with `--root PATH`. To find all of them:
 
 ```sh
 ls ~/src/github.com/*/*/coordination-kit.json
@@ -28,9 +29,10 @@ ls ~/src/github.com/*/*/coordination-kit.json
 ## Send a message
 
 ```sh
-coordination-kit msg send --workspace PATH --to ADDRESS --body TEXT
+coordination-kit msg send --to ADDRESS --body TEXT
 ```
 
+- `ADDRESS` can be in any workspace of this machine.
 - It goes to the lead of the role. Add `--harness HARNESS` for the role's session on that harness.
 - The kit adds the sender. If you have no role, say in the text who you are and what you need: nobody can reply to you.
 - For an answer, or to take work, you need a role: `coordination-kit session join ADDRESS` in that workspace. Join only
