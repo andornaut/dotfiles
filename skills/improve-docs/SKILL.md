@@ -1,126 +1,125 @@
 ---
 name: improve-docs
-description: Audit and update documentation in a software repository so it is concise, accurate and well organized. Invoke whenever the user prompts with exactly "improve docs" or "docs", or asks to update, review, tidy, or fix the docs, README, AGENTS.md, or docs/ directory. Not for comments in source code; use improve-comments.
+description: Audit and update the documentation in a software repository so it reads naturally and is accurate, concise and well organized. Invoke whenever the user prompts with exactly "improve docs" or "docs", or asks to update, review, tidy, or fix the docs, README, AGENTS.md, or docs/ directory. Not for comments in source code; use improve-comments.
 argument-hint: "[changes | project | PATH...]"
 ---
 
 # Improve docs
 
-Verify, trim and reorganize the written material maintained with the source checkout, apply the clear fixes and settle or ask the rest as `run.md` says.
+Read and follow `~/.agents/skills/improve-all/run.md` first. If it is missing, say so and stop.
 
-## Run
-
-Read `~/.agents/skills/improve-all/run.md` first and follow it. If it is missing, say so and stop.
-
-- **Split** by topic or audience. Keep a claim and its canonical source with one sub-agent. The
-  main agent coordinates moves and cross-links.
-- **Decisions:** return any statement you can neither verify nor safely cut, and any disagreement
-  that may be a defect in the code.
-
-## Constraints
-
-- **Never delete a link because its name did not resolve.** Report it as unverified from
-  this host and leave it in place. Only a status code from a host that did resolve is evidence.
-- **Do not change code to match the docs** unless the user asks. When they disagree,
-  verify the current contract before correcting the documentation.
-- **Edit agent instruction files only on an explicit request.**
-- **Change only what is wrong.** A large diff buries the real corrections.
+- **Split** the work by topic or audience. Assign each claim and its canonical source to the same sub-agent. The main agent coordinates moves and cross-links.
+- Under **Decisions**, return any statement you can neither verify nor safely remove and any discrepancy that may indicate a defect in the code.
 
 ## Method
 
-### Decide what to change
+### 1. Inventory the documentation
 
-| Change a sentence when                         | Leave it alone when                         |
-| ---------------------------------------------- | ------------------------------------------- |
-| It states something false or stale             | It is accurate and clear                    |
-| It repeats what another sentence already said  | You would simply have worded it differently |
-| It buries a list or table in a paragraph       | Its style is not to your taste              |
-| It is a discovery narrative, history or filler | It is terse already                         |
+List the README files, guides, references and other documentation in scope, including untracked files that Git does not ignore. Leave code comments to `improve-comments` unless the user includes them, and incident and release logs to their designated workflows.
 
-Prefer targeted edits to regenerating the file. Rewrite a whole section only
-when its structure is the problem, for example a wall of prose that has to
-become a table.
-
-### 1. Inventory
-
-Inventory the selected documentation sources, including nonignored untracked docs. Typical sources are README files, guides and references. Consult local instruction files for project conventions. Leave code comments to `improve-comments` unless the user includes them. Keep incident and release logs in their designated workflow.
+Read local instructions for project conventions. **Edit agent instruction files only if the user explicitly asks.**
 
 ### 2. Verify every claim
 
-This is most of the work. Treat each factual statement as a claim to trace to evidence.
+Expect to spend most of the review checking facts. For each claim, record what you verified and the supporting evidence before you rewrite it.
 
-| Claim                             | How to verify                                               |
-| --------------------------------- | ----------------------------------------------------------- |
-| Flags, options, defaults          | Run `<cmd> --help`; read the argument parser                |
-| Commands in a code block          | Run them, or read the script that defines them              |
-| File and directory paths          | `ls` / `test -e`                                            |
-| Function, class, constant names   | Search the source with `rg`                                 |
-| Ordering ("step 3 does X")        | Read the orchestrating function top to bottom               |
-| Version numbers, minimum versions | Read the manifest or `__version__`; do not trust prose      |
-| Environment variables             | Search for the lookup with `rg`                             |
-| Behavior claims                   | Run the application, ideally in a dry-run or read-only mode |
-| External links                    | `curl -sS -o /dev/null -w '%{http_code}'`                   |
+| Claim                                | How to verify it                                                          |
+| ------------------------------------ | ------------------------------------------------------------------------- |
+| Flags, options and defaults          | Run `<cmd> --help` and read the argument parser.                          |
+| Commands in code blocks              | Run the commands or read the script that defines them.                    |
+| File and directory paths             | Use `ls` or `test -e`.                                                    |
+| Function, class and constant names   | Search the source with `rg`.                                              |
+| Order of operations                  | Read the function that controls the sequence from start to finish.        |
+| Version numbers and minimum versions | Check the manifest or `__version__` directly instead of relying on prose. |
+| Environment variables                | Use `rg` to find where the code reads each variable.                      |
+| Behavior                             | Run the application, preferably in dry-run or read-only mode.             |
+| External links                       | Run `curl -sS -o /dev/null -w '%{http_code}'` for each URL.               |
 
-Record what a claim resolved to before rewriting it. A statement that cannot be
-verified is either cut or marked as the uncertainty it is. Never invent a
-plausible default.
+Correct false or outdated claims. If you cannot verify a claim, remove it when safe or state what remains uncertain. Never guess a default.
 
-### 3. Cut
+**Never delete a link because its hostname failed to resolve.** Report it as unverified from this host. Only an HTTP status code from a host that resolved counts as evidence.
 
-Keep active docs focused on the current product. Remove stale commands,
-version-specific transition tables, obsolete upgrade steps and historical
-explanations. Keep compatibility and recovery instructions when readers
-still need them for supported data or deployments. Check links before removing a section and point active
-references at the current procedure.
+When the code and documentation disagree, confirm the current contract before correcting the documentation. **Never change code to match the documentation unless the user asks.**
 
-| Cut                                                                          | Keep                                                                      |
-| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| Restatement of the preceding sentence                                        | The one statement that carries the fact                                   |
-| A sentence that only announces the next section                              | Section headings                                                          |
-| History, migrations, "previously this used to"                               | The current behavior                                                      |
-| Discovery narratives: how a bug was found, what went wrong, dates, incidents | The rule, and a one-line technical reason if the mechanism is not obvious |
-| Rationale for a decision nobody is questioning                               | Rationale for a constraint that looks wrong until explained               |
-| Marketing language, superlatives, "simply", "just", "powerful"               | Plain description                                                         |
-| Examples that repeat an earlier example's shape                              | The one clearest example                                                  |
-| Anything the code already states plainly                                     | What the code cannot state: intent, constraints, gotchas                  |
+### 3. Remove outdated and unnecessary material
 
-Prefer the precise technical term to a figurative stand-in. Write "the current
-working directory", not "where you are standing".
+Before removing a section, check links to and from it. Update active references to point to the current procedure.
 
-### 4. Reorganize
+- Remove stale commands, version-specific transition tables and obsolete upgrade steps. Keep compatibility and recovery instructions that readers still need for supported data or deployments.
+- Describe the current behavior or rule. Omit historical explanations, including past migrations, incident dates and accounts of how someone found a bug or what went wrong.
+- Give a one-line technical reason only when the mechanism is unclear or a constraint seems wrong without an explanation.
+- Omit what the code already makes clear. Explain the intent, constraints and pitfalls readers cannot infer from it.
+- Keep section headings and remove sentences that merely announce the next section.
+- When several examples follow the same pattern, keep the clearest one.
 
-- Group related statements under a heading.
-- Convert any paragraph enumerating three or more things into a table or list.
-- Tables for anything with parallel structure: flags, statuses, file layouts,
-  comparisons, per-ecosystem behavior.
-- Lead each section with the fact, then the qualification. Not the reverse.
-- One concept per section. If a section needs "also" three times, split it.
+### 4. Organize the material
 
-### 5. Divide by audience
+Keep edits focused on the specific problem. Rewrite a whole section only to fix its structure.
 
-| File        | Audience            | Contains                                                       |
-| ----------- | ------------------- | -------------------------------------------------------------- |
-| `README.md` | Users and operators | What it does, how to install, how to run, flags, safety        |
-| `AGENTS.md` | Coding agents       | Architecture, conventions, invariants, non-obvious constraints |
-| `docs/**`   | Deep dives          | Detail that would bloat the README                             |
+Group related statements under one heading per concept. State the main fact first, then give any qualifications. Split a section if it needs "also" three times.
 
-Keep shared facts in the canonical committed doc. Remove in-scope duplication. Keep links between committed pages.
+Turn paragraphs that enumerate three or more items into lists or tables. Use a table whenever entries share the same structure, as in comparisons of flags, statuses, file layouts or behavior across ecosystems.
+
+### 5. Write for each audience
+
+| File        | Readers                      | Content                                                           |
+| ----------- | ---------------------------- | ----------------------------------------------------------------- |
+| `README.md` | Users and operators          | Purpose, installation, usage, flags and safety                    |
+| `AGENTS.md` | Coding agents                | Architecture, conventions, invariants and non-obvious constraints |
+| `docs/**`   | Readers who need more detail | Topics that would make the README too long                        |
+
+Keep shared facts in the canonical committed document. Remove duplicate explanations within scope and preserve links between committed pages.
+
+### 6. Make the prose sound natural
+
+Read each passage as a whole. For each sentence, ask what the reader learns for the first time.
+
+| Compare           | With                           |
+| ----------------- | ------------------------------ |
+| Each heading      | The opening sentence           |
+| Each paragraph    | The table or example beside it |
+| Each introduction | The sections it describes      |
+
+When a fact appears more than once, even in different words, keep the clearest statement and add any details found only in the others. Remove filler.
+
+Reword only the sentences that sound mechanical or awkward, even if they are accurate. If you cannot identify a problem beyond personal preference, revert the edit.
+
+Write as you would to a competent colleague. Use plain, complete sentences and precise technical terms. Vary sentence length and structure, and watch for too many qualifications in one sentence. Avoid flourishes, idioms and chatty asides.
+
+| Trap                                           | Example                                                     | Better                                                   |
+| ---------------------------------------------- | ----------------------------------------------------------- | -------------------------------------------------------- |
+| Restating a fact                               | "Runs are idempotent. Running it again changes nothing."    | "Running it again changes nothing."                      |
+| A conclusion that repeats the point            | "This keeps the configuration consistent."                  | Omit it.                                                 |
+| An unnecessary contrast                        | "The cache is a file, not a database."                      | "The cache is a file."                                   |
+| A denial for emphasis                          | "Nothing else is touched, ever."                            | "It changes only `config.json`."                         |
+| Attributing intentions or feelings to software | "The parser refuses to guess."                              | "The parser reports an error."                           |
+| Figurative language                            | "The token lives in the keyring."                           | "The token is stored in the keyring."                    |
+| A dramatic announcement or slogan              | "The catch: order matters."                                 | "Run the migrations before starting the server."         |
+| Clipped fragments                              | "No daemon. No config."                                     | "It needs no daemon or configuration."                   |
+| Stacked nouns                                  | "session wake delivery failure state"                       | "the session's state if the wake signal fails to arrive" |
+| A group of three used as filler                | "fast, simple and reliable"                                 | Name the property that matters or omit the phrase.       |
+| Marketing language and superlatives            | "Simply run our most powerful tool with just one command."  | "Run the tool."                                          |
+| Inflated words                                 | "leverage", "robust", "seamless", "comprehensive", "ensure" | Write "use" or describe the specific behavior.           |
+| Announcements and hedges                       | "It is worth noting that", "Note that", "generally"         | State the fact and when it applies.                      |
+| A clause added with a dash or colon            | "It retries: the server may be busy."                       | "It retries because the server may be busy."             |
+
+Keep the original wording if a rewrite would lose information. Retain contrasts that prevent common misunderstandings. Repeat a safety warning wherever readers need it.
 
 ## Verify
 
-Verify navigation, moved anchors and terminology across the combined docs. Use the project's pinned lint and link checks.
+Check navigation, moved anchors and terminology across the combined documentation. Run the project's pinned lint and link checks.
 
-Go hunk by hunk. For each one:
+Review each diff hunk from the perspective of someone new to the project. Resolve any ambiguity that requires knowing the source code. Revert changes you cannot classify as one of the four types below.
 
-| Ask                                                                        | Fail means                                                                                                |
-| -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Which is it: a correction, a deletion, or a restructure?                   | You cannot name it. Revert it.                                                                            |
-| If a correction: what evidence did step 2 record for the new value?        | You are going from memory. Re-verify or revert.                                                           |
-| If a restructure: is every fact from the old text still present?           | List them both ways and diff the lists. A dropped fact is the classic cost of turning prose into a table. |
-| If a deletion: was the cut text genuinely redundant, or only long?         | Long is not redundant. Put it back.                                                                       |
-| Does the new text read correctly to someone who does not know the project? | Ambiguity you can only resolve because you just read the source.                                          |
-| Did you add a claim the old text did not make?                             | New claims need the same evidence as corrections. Nothing invented to fill a table cell.                  |
+| Change        | What to check                                                                                                                  |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Correction    | Check the new value against the evidence from step 2. If the evidence is missing, verify the value again or revert the change. |
+| Deletion      | Check that the text was unnecessary. Restore anything removed solely because it was long.                                      |
+| Restructuring | List the facts in the old and new versions. Compare the lists and restore missing facts.                                       |
+| Rewording     | Restore any fact, condition, limit or technical term that changed or disappeared.                                              |
+
+Check any new claim against the same standard of evidence as a correction. Never invent a value to fill a table cell.
 
 ## Report
 
-Corrected claims with their evidence, and unresolved discrepancies.
+List each corrected claim with its evidence and describe any unresolved discrepancies.
